@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "node build/build.js"
+    "build": "node build/build.js && tailwindcss -i src/tailwind.css -o dist/assets/style.css --minify"
   },
   "devDependencies": {
-    "playwright-core": "^1.65.2"
+    "@tailwindcss/cli": "^4.3.5",
+    "playwright-core": "^1.65.2",
+    "tailwindcss": "^4.3.5"
   }
 }

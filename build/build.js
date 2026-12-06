@@ -74,6 +74,7 @@ export async function build({ root, outDir }) {
   const assets = join(outDir, 'assets');
   mkdirSync(assets, { recursive: true });
   for (const [f, as] of [['convert.js', 'convert.js'], ['state.js', 'state.js'], ['consent.js', 'consent-logic.js']]) cpSync(join(root, 'src', f), join(assets, as));
+  cpSync(join(root, 'shared/menu.js'), join(assets, 'fwg-menu.js'));
   if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), assets, { recursive: true });
 }
 

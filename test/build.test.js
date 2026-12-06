@@ -49,7 +49,7 @@ test('nenhum host fixo em templates, src ou build', () => {
 
 test('nota maliciosa é escapada', async () => {
   const root = tmp();
-  for (const p of ['data', 'templates', 'src', 'public', 'site.config.json']) cpSync(p, join(root, p), { recursive: true });
+  for (const p of ['data', 'templates', 'src', 'public', 'shared', 'site.config.json']) cpSync(p, join(root, p), { recursive: true });
   const g = JSON.parse(readFileSync('data/games.json', 'utf8'));
   g[0].nota = '<img src=x onerror=alert(1)>';
   writeFileSync(join(root, 'data/games.json'), JSON.stringify(g));
@@ -62,7 +62,7 @@ test('nota maliciosa é escapada', async () => {
 
 const buildWith = async (patch) => {
   const root = tmp();
-  for (const p of ['data', 'templates', 'src', 'public']) cpSync(p, join(root, p), { recursive: true });
+  for (const p of ['data', 'templates', 'src', 'public', 'shared']) cpSync(p, join(root, p), { recursive: true });
   writeFileSync(join(root, 'site.config.json'), JSON.stringify({ ...config, ...patch }));
   const o = tmp();
   await build({ root, outDir: o });

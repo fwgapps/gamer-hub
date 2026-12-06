@@ -1,16 +1,11 @@
 [hidden] { display:none !important; }
 @font-face { font-family:'Space Grotesk'; font-weight:300 700; src:url('/assets/fonts/SpaceGrotesk.woff2') format('woff2'); font-display:swap; }
-:root { --fundo:#0A0A0A; --s1:#141416; --s2:#1F2026; --texto:#FFFFFF; --sec:#A3A3AD; --acento:#A020F0; --violeta:#8B5CF6; --ciano:#06B6D4; --borda:#1A1A1A; }
+@keyframes fadeInUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+:root { --fundo:#0A0A0A; --s1:#141416; --s2:#1F2026; --texto:#FFFFFF; --sec:#A3A3AD; --acento:var(--color-setor); }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--fundo); color:var(--texto); font:400 16px/1.6 'Space Grotesk', system-ui, sans-serif; }
 a { color:var(--texto); }
-.topo, main, .rodape { max-width:760px; margin:0 auto; padding:16px; }
-.topo { max-width:none; border-bottom:1px solid var(--borda); display:flex; justify-content:space-between; align-items:center; padding:0 16px; min-height:60px; }
-.marca { display:flex; align-items:center; gap:12px; text-decoration:none; font-weight:700; }
-.tag { font:600 .8rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; padding:6px 10px; border:1px solid rgba(139,92,246,.3); border-radius:8px; background:linear-gradient(90deg,var(--violeta),var(--ciano)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.marca i { width:4px; height:24px; border-radius:8px; background:linear-gradient(135deg,var(--violeta),var(--ciano)); }
-.topo nav a { color:var(--sec); margin-left:12px; text-decoration:none; }
-.logo { font-weight:700; text-decoration:none; letter-spacing:.04em; }
+main { max-width:760px; margin:0 auto; padding:16px; }
 h1 { font-size:clamp(2rem,6vw,3.5rem); line-height:1.05; letter-spacing:-.03em; font-weight:700; }
 .painel { background:var(--s1); border-radius:16px; padding:16px; }
 form { display:grid; gap:12px; }
@@ -28,7 +23,6 @@ button.principal { background:var(--acento); font-weight:700; }
 .resultado button { justify-self:start; }
 .textos { margin-top:32px; color:var(--sec); }
 .textos h2, .textos h3 { color:var(--texto); }
-.rodape { color:var(--sec); font-size:.85rem; }
 @media (min-width:640px) { form { grid-template-columns:1fr auto 1fr; align-items:end; } form > :nth-child(2) { order:4; } form > :nth-child(3) { order:5; grid-column:3; } form > :nth-child(4) { order:2; } form > :nth-child(5) { order:3; } }
 .anuncio { min-height:90px; margin:16px 0; background:var(--s1); border-radius:16px; }
 .afiliados { margin-top:32px; background:var(--s1); border-radius:16px; padding:16px; }

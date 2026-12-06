@@ -23,8 +23,8 @@ conceito de painel é próprio; a identidade vem do fwgapps.com.
 | Fundo | `#0A0A0A` |
 | Painéis / campos | `#141416` / `#1F2026` |
 | Texto / secundário | `#FFFFFF` / `#A3A3AD` |
-| Acento (ações, número, seleção) | `#A020F0` (roxo FWG) |
-| Tag no cabeçalho | mono, texto violeta→ciano `#8B5CF6`→`#06B6D4` (marca, única exceção a degradê) |
+| Acento (ações, número, seleção) | `#E5252A (vermelho do setor Gamer; cada setor tem sua cor, via --c1, --c2, --acento)) |
+| Tag no cabeçalho | mono, texto vermelho→laranja `#EF4444`→`#F97316` (marca, única exceção a degradê) |
 
 Tipografia: Space Grotesk (variável, hospedada em `public/fonts/`). Botões e campos com
 cantos de 12px, painéis 16px, como no fwgapps.com. Superfícies por degrau de tom.

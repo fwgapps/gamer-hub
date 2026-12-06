@@ -1,11 +1,33 @@
 {
   "siteName": "Gamer Hub",
   "basePath": "/sensibilidade",
-  "defaultPair": { "from": "cs2", "to": "valorant" },
+  "defaultPair": {
+    "from": "cs2",
+    "to": "valorant"
+  },
   "baseUrl": "https://gamerhub.fwgapps.com",
   "adsEnabled": false,
   "adsenseClient": "",
   "affiliateEnabled": false,
   "affiliateLinks": [],
-  "analyticsScript": ""
+  "analyticsScript": "",
+  "nav": [
+    {
+      "href": "/sensibilidade/",
+      "label": "Conversor"
+    },
+    {
+      "href": "/sobre/",
+      "label": "Sobre"
+    },
+    {
+      "href": "/privacidade/",
+      "label": "Privacidade"
+    }
+  ],
+  "about": "Ferramentas gratuitas para jogadores, feitas pelo FWG Apps Studio. Os valores são estimados a partir do yaw de cada jogo.",
+  "cta": {
+    "href": "/sensibilidade/",
+    "label": "Abrir o conversor"
+  }
 }
