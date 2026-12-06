@@ -1,0 +1,59 @@
+// Uso: npm run build && node test/ui-smoke.mjs
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, extname } from 'node:path';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.json': 'application/json' };
+const server = createServer(async (req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  try {
+    res.setHeader('content-type', TYPES[extname(p)] ?? 'text/plain');
+    res.end(await readFile(join('dist', p)));
+  } catch { res.statusCode = 404; res.end('nf'); }
+}).listen(0);
+const base = `http://localhost:${server.address().port}`;
+
+const browser = await chromium.launch({ channel: 'msedge' });
+const ctx = await browser.newContext();
+const page = await ctx.newPage();
+const problems = [];
+page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+page.on('pageerror', (e) => problems.push(String(e)));
+const bodyText = () => page.evaluate(() => document.body.innerText);
+
+try {
+  await page.goto(`${base}/valorant-para-cs2/`);
+  await page.fill('#sens', '0,4');
+  assert.match(await page.textContent('#res-sens'), /^1,27/);
+
+  for (const [s, d] of [['abc', '800'], ['0,4', '0'], ['', '800'], ['0', '800'], ['-1', '800']]) {
+    await page.fill('#sens', s); await page.fill('#dpi', d);
+    assert.ok((await page.textContent('#erro')).trim().length > 0, `erro para ${s}/${d}`);
+    assert.equal(await page.isHidden('#resultado'), true);
+    assert.doesNotMatch(await bodyText(), /NaN|Infinity/);
+  }
+
+  await page.fill('#sens', '0,4'); await page.fill('#dpi', '800');
+  await page.click('#inverter');
+  assert.equal(await page.inputValue('#de'), 'cs2');
+  assert.equal(await page.inputValue('#para'), 'valorant');
+
+  await page.goto(`${base}/valorant-para-cs2/?de=cs2&para=valorant&sens=%3Cscript%3E&dpi=0`);
+  assert.equal(await page.inputValue('#sens'), '0,4');
+  assert.equal(await page.inputValue('#dpi'), '800');
+  assert.equal(await page.locator('#resultado script, #erro script').count(), 0);
+
+  await page.goto(`${base}/valorant-para-cs2/`);
+  await page.fill('#sens', '0,7');
+  await page.goto(`${base}/valorant-para-cs2/`);
+  assert.equal(await page.inputValue('#sens'), '0,7');
+
+  assert.deepEqual(problems, []);
+  console.log('ui-smoke: ok');
+} finally {
+  await browser.close();
+  server.close();
+}

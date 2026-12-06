@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "build": "node build/build.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
   }
 }
