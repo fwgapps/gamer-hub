@@ -8,15 +8,6 @@ const KEY = 'ultimo-estado';
 const fmt = (n, d) => n.toFixed(d).replace('.', ',');
 const game = (slug) => games.find((g) => g.slug === slug);
 
-for (const sel of [$('de'), $('para')]) {
-  for (const g of games) {
-    const o = document.createElement('option');
-    o.value = g.slug;
-    o.textContent = g.nome;
-    sel.append(o);
-  }
-}
-
 function initialState() {
   if (location.search) return parseState(location.search, games, defaults);
   try {

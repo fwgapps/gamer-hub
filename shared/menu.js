@@ -78,3 +78,12 @@ btn.addEventListener('click', () => set(!menu.hasAttribute('data-open')));
 document.getElementById('fwg-menu-close').addEventListener('click', () => set(false));
 menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+
+// Clicar no link da página em que já estamos não recarrega: só volta ao topo.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+  if (a.origin !== location.origin || a.pathname !== location.pathname || a.hash) return;
+  e.preventDefault();
+  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadGames, getGame } from '../src/games.js';
 import { pairs, pairSlug } from '../src/pairs.js';
 import { pairContent } from '../src/content.js';
+import { convertSens, cmPer360, inchesPer360 } from '../src/convert.js';
 import { escapeHtml, fill, renderPage, renderSitemap, renderRobots } from './render.js';
 
 // "<" escapado para o JSON não fechar o <script> nem virar HTML
@@ -31,9 +32,20 @@ export async function build({ root, outDir }) {
   const afiliados = config.affiliateEnabled && config.affiliateLinks.length
     ? `<section class="afiliados"><h2>Equipamentos populares</h2><ul>${config.affiliateLinks.map((l) => `<li><a href="${escapeHtml(l.url)}" rel="sponsored noopener" target="_blank">${escapeHtml(l.titulo)}</a></li>`).join('')}</ul></section>`
     : '';
-  const toolHtml = (heading, d, extra) =>
-    fill(tool, {
+  const fmt = (n, dec) => n.toFixed(dec).replace('.', ',');
+  const options = (sel) => games.map((g) => `<option value="${g.slug}"${g.slug === sel ? ' selected' : ''}>${escapeHtml(g.nome)}</option>`).join('');
+  const toolHtml = (heading, d, extra) => {
+    // resultado já calculado no build: a página nasce completa, sem salto de layout quando o JS roda
+    const from = getGame(games, d.from), to = getGame(games, d.to);
+    const cm = cmPer360(from.yaw, d.sens, d.dpi);
+    return fill(tool, {
       heading,
+      optionsDe: options(d.from),
+      optionsPara: options(d.to),
+      resSens: fmt(convertSens(from.yaw, d.sens, to.yaw), to.decimais),
+      resCm: fmt(cm, 1),
+      resIn: fmt(inchesPer360(cm), 1),
+      barra: String(Math.min(100, (cm / 80) * 100)),
       sensDefault: String(d.sens).replace('.', ','),
       extra,
       ad1: slot,
@@ -42,11 +54,16 @@ export async function build({ root, outDir }) {
       gamesJson: safeJson(games),
       defaultsJson: safeJson({ ...d, base: href('') }),
     });
+  };
 
   const dp = config.defaultPair ?? {};
   const defFrom = getGame(games, dp.from) ?? games[0];
   const defTo = getGame(games, dp.to) ?? games.find((g) => g !== defFrom);
   const defHref = href(pairSlug(defFrom, defTo));
+  // o menu aponta direto para o par padrão: passar por /sensibilidade/ (redirecionamento) faz a tela piscar
+  const direct = (l) => (l.href === href('') ? { ...l, href: defHref } : l);
+  config.nav = config.nav?.map(direct);
+  if (config.cta) config.cta = direct(config.cta);
   // /sensibilidade/ não tem conteúdo próprio: leva ao par padrão e não entra no sitemap
   mkdirSync(join(outDir, under('')), { recursive: true });
   writeFileSync(join(outDir, under(''), 'index.html'), renderPage({ layout, config, path: href(''), title: `${config.siteName}: conversor de sensibilidade`, description: 'Conversor de sensibilidade entre jogos.',
