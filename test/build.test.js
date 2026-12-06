@@ -56,3 +56,31 @@ test('nota maliciosa é escapada', async () => {
   assert.ok(!html.includes('<img src=x'));
   assert.ok(html.includes('&lt;img'));
 });
+
+const buildWith = async (patch) => {
+  const root = tmp();
+  for (const p of ['data', 'templates', 'src', 'public']) cpSync(p, join(root, p), { recursive: true });
+  writeFileSync(join(root, 'site.config.json'), JSON.stringify({ ...config, ...patch }));
+  const o = tmp();
+  await build({ root, outDir: o });
+  return readFileSync(join(o, 'valorant-para-cs2/index.html'), 'utf8');
+};
+
+test('flags desligadas: sem anúncio nem afiliado', () => {
+  const html = read('valorant-para-cs2/index.html');
+  for (const s of ['adsbygoogle', 'googlesyndication', 'sponsored', 'class="afiliados"']) assert.ok(!html.includes(s), s);
+});
+
+test('affiliateEnabled mostra o bloco com rel correto', async () => {
+  const html = await buildWith({ affiliateEnabled: true, affiliateLinks: [{ titulo: 'Mouse X', url: 'https://example.com/x' }] });
+  assert.ok(html.includes('class="afiliados"'));
+  assert.ok(html.includes('rel="sponsored noopener"'));
+  assert.ok(html.includes('https://example.com/x'));
+});
+
+test('adsEnabled mostra espaços, mas sem script de terceiros no HTML', async () => {
+  const html = await buildWith({ adsEnabled: true, adsenseClient: 'ca-pub-1' });
+  assert.equal((html.match(/class="anuncio"/g) || []).length, 2);
+  assert.ok(!html.includes('googlesyndication'));
+  assert.ok(html.includes('data-ads-enabled="true"'));
+});

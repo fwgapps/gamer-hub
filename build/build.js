@@ -24,11 +24,18 @@ export async function build({ root, outDir }) {
   };
   const page = (path, title, description, bodyHtml) =>
     renderPage({ layout, config, path: `/${path}${path ? '/' : ''}`, title, description, bodyHtml });
+  const slot = config.adsEnabled ? '<aside class="anuncio" aria-label="Publicidade"></aside>' : '';
+  const afiliados = config.affiliateEnabled && config.affiliateLinks.length
+    ? `<section class="afiliados"><h2>Equipamentos populares</h2><ul>${config.affiliateLinks.map((l) => `<li><a href="${escapeHtml(l.url)}" rel="sponsored noopener" target="_blank">${escapeHtml(l.titulo)}</a></li>`).join('')}</ul></section>`
+    : '';
   const toolHtml = (heading, d, extra) =>
     fill(tool, {
       heading,
       sensDefault: String(d.sens).replace('.', ','),
       extra,
+      ad1: slot,
+      ad2: slot,
+      afiliados,
       gamesJson: safeJson(games),
       defaultsJson: safeJson(d),
     });
@@ -49,15 +56,15 @@ export async function build({ root, outDir }) {
       toolHtml(c.title, { from: from.slug, to: to.slug, sens: from.sensExemplo, dpi: 800 }, extra)));
   }
 
-  write('sobre', page('sobre', `Sobre o ${config.siteName}`, 'O que é este conversor e de onde vêm as fórmulas.', '<h1>Sobre</h1><p>Texto em preparação.</p>'));
-  write('privacidade', page('privacidade', `Política de privacidade do ${config.siteName}`, 'Como tratamos dados, cookies e anúncios.', '<h1>Política de privacidade</h1><p>Texto em preparação.</p>'));
+  write('sobre', page('sobre', `Sobre o ${config.siteName}`, 'O que é este conversor e de onde vêm as fórmulas.', readFileSync(join(root, 'templates/sobre.html'), 'utf8')));
+  write('privacidade', page('privacidade', `Política de privacidade do ${config.siteName}`, 'Como tratamos dados, cookies e anúncios.', readFileSync(join(root, 'templates/privacidade.html'), 'utf8')));
 
   writeFileSync(join(outDir, 'sitemap.xml'), renderSitemap(config.baseUrl, paths));
   writeFileSync(join(outDir, 'robots.txt'), renderRobots(config.baseUrl));
 
   const assets = join(outDir, 'assets');
   mkdirSync(assets, { recursive: true });
-  for (const f of ['convert.js', 'state.js', 'consent.js']) if (existsSync(join(root, 'src', f))) cpSync(join(root, 'src', f), join(assets, f));
+  for (const [f, as] of [['convert.js', 'convert.js'], ['state.js', 'state.js'], ['consent.js', 'consent-logic.js']]) cpSync(join(root, 'src', f), join(assets, as));
   if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), assets, { recursive: true });
 }
 

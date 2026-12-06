@@ -29,3 +29,7 @@ button.principal { background:var(--acento); }
 .textos h2, .textos h3 { color:var(--texto); }
 .rodape { color:var(--sec); font-size:.85rem; }
 @media (min-width:640px) { form { grid-template-columns:1fr auto 1fr; align-items:end; } form > :nth-child(2) { order:4; } form > :nth-child(3) { order:5; grid-column:3; } form > :nth-child(4) { order:2; } form > :nth-child(5) { order:3; } }
+.anuncio { min-height:90px; margin:16px 0; background:var(--s1); border-radius:8px; }
+.afiliados { margin-top:32px; background:var(--s1); border-radius:8px; padding:16px; }
+#banner-consentimento { position:fixed; left:0; right:0; bottom:0; background:var(--s1); padding:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:center; }
+#banner-consentimento p { margin:0; flex:1 1 260px; }
