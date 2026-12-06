@@ -40,7 +40,7 @@ export async function build({ root, outDir }) {
       ad2: slot,
       afiliados,
       gamesJson: safeJson(games),
-      defaultsJson: safeJson(d),
+      defaultsJson: safeJson({ ...d, base: href('') }),
     });
 
   const first = games[0], second = games[1];

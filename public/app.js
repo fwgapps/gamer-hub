@@ -21,7 +21,8 @@ function initialState() {
   if (location.search) return parseState(location.search, games, defaults);
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved) return parseState(serializeState(saved), games, defaults);
+    // a página define o par de jogos; só sens e DPI vêm do último uso
+    if (saved) return parseState(serializeState({ ...defaults, sens: saved.sens, dpi: saved.dpi }), games, defaults);
   } catch { /* armazenamento indisponível ou corrompido: usa os padrões */ }
   return defaults;
 }
@@ -54,10 +55,20 @@ function render() {
 
 const copy = async (text) => { try { await navigator.clipboard.writeText(text); } catch { /* sem permissão de área de transferência */ } };
 
-for (const id of ['de', 'para', 'sens', 'dpi']) $(id).addEventListener('input', render);
+// Cada par de jogos tem a sua página (texto, FAQ e URL próprios): trocar o jogo leva até ela.
+function goToPair() {
+  const de = $('de').value, para = $('para').value;
+  if (de === para) return render();
+  const sens = parseNumber($('sens').value), dpi = parseNumber($('dpi').value);
+  const q = Number.isFinite(sens) && Number.isFinite(dpi) ? `?sens=${sens}&dpi=${dpi}` : '';
+  location.assign(`${defaults.base}${de}-para-${para}/${q}`);
+}
+
+for (const id of ['sens', 'dpi']) $(id).addEventListener('input', render);
+for (const id of ['de', 'para']) $(id).addEventListener('change', goToPair);
 $('inverter').addEventListener('click', () => {
   [$('de').value, $('para').value] = [$('para').value, $('de').value];
-  render();
+  goToPair();
 });
 $('copiar').addEventListener('click', () => last && copy(last));
 $('link').addEventListener('click', () => {

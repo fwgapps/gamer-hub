@@ -38,8 +38,16 @@ try {
 
   await page.fill('#sens', '0,4'); await page.fill('#dpi', '800');
   await page.click('#inverter');
+  await page.waitForURL(/\/sensibilidade\/cs2-para-valorant\//);
+  assert.equal(await page.inputValue('#sens'), '0,4');
+  assert.match(await page.textContent('h1'), /CS2 para o Valorant/);
   assert.equal(await page.inputValue('#de'), 'cs2');
   assert.equal(await page.inputValue('#para'), 'valorant');
+
+  await page.selectOption('#para', 'apex');
+  await page.waitForURL(/\/sensibilidade\/cs2-para-apex\//);
+  assert.match(await page.textContent('h1'), /CS2 para o Apex Legends/);
+  assert.equal(await page.inputValue('#sens'), '0,4');
 
   await page.goto(`${base}/sensibilidade/valorant-para-cs2/?de=cs2&para=valorant&sens=%3Cscript%3E&dpi=0`);
   assert.equal(await page.inputValue('#sens'), '0,4');
