@@ -1,6 +1,6 @@
 # Direção de arte: Painel de periférico
 
-Data: 2026-12-06 · Status: escolhida pelo dono (opção C entre 3 pranchas)
+Data: 2026-12-06 · Status: opção C (painel de periférico), alinhada ao padrão fwgapps.com em 2026-12-06
 
 Vale para o conversor de sensibilidade (v1) e como base para as próximas
 ferramentas. O nome e o logotipo do produto ainda são TBD: o logotipo provisório
@@ -13,27 +13,21 @@ controle de verdade, com cartões de jogo, campos e uma barra de cm/360, e não 
 formulário solto. As ferramentas seguintes (catálogo de pros e de periféricos)
 usam os mesmos componentes de painel.
 
-## Cores
+## Família FWG
+
+O site é a tag **`<Gamer />`**, irmã da `<Studio />` do fwgapps.com. Só o
+conceito de painel é próprio; a identidade vem do fwgapps.com.
 
 | Papel | Valor |
 | --- | --- |
-| Fundo da página | `#17171A` |
-| Superfície 1 (painéis) | `#222226` |
-| Superfície 2 (campos, cartões) | `#2E2E33` |
-| Texto | `#FFFFFF` |
-| Texto secundário | `#A0A0A8` |
-| Acento (ações, número em destaque, item selecionado) | `#E5252A` |
+| Fundo | `#0A0A0A` |
+| Painéis / campos | `#141416` / `#1F2026` |
+| Texto / secundário | `#FFFFFF` / `#A3A3AD` |
+| Acento (ações, número, seleção) | `#A020F0` (roxo FWG) |
+| Tag no cabeçalho | mono, texto violeta→ciano `#8B5CF6`→`#06B6D4` (marca, única exceção a degradê) |
 
-- Superfícies se separam por degraus de tom, não por linhas nem sombras.
-- Um único vermelho. Sem degradê e sem brilho.
-- Contraste do texto secundário sobre o fundo e do branco sobre o vermelho a
-  verificar (meta: 4,5:1 ou mais) antes de construir.
-
-## Tipografia
-
-Chakra Petch (400, 500, 700) em tudo. Números do resultado em 700 e bem grandes.
-Hospedar a fonte no próprio site (não carregar do Google Fonts), por causa do
-consentimento de terceiros definido no design.
+Tipografia: Space Grotesk (variável, hospedada em `public/fonts/`). Botões e campos com
+cantos de 12px, painéis 16px, como no fwgapps.com. Superfícies por degrau de tom.
 
 ## Componentes de referência
 
