@@ -13,11 +13,18 @@ h1 { font-size:clamp(2rem,6vw,3.5rem); line-height:1.05; letter-spacing:-.03em; 
 .painel.destaque select { outline:2px solid transparent; outline-offset:2px; animation:piscar 1s ease-out 2; }
 form { display:grid; gap:12px; }
 label { display:grid; gap:4px; color:var(--sec); font-size:.85rem; }
-input, select { background:var(--s2); color:var(--texto); border:0; border-radius:12px; padding:12px; font:500 1rem 'Space Grotesk', system-ui, sans-serif; width:100%; }
+input, select { background:var(--s2); color:var(--texto); border:1px solid #6B6C78; border-radius:12px; padding:12px; font:500 1rem 'Space Grotesk', system-ui, sans-serif; width:100%; }
 /* seta própria: a nativa fica colada na borda e não aceita espaçamento */
 select { appearance:none; padding-right:44px; cursor:pointer; background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center; }
 input:focus-visible, select:focus-visible, button:focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
 button { background:var(--s2); color:var(--texto); border:0; border-radius:12px; padding:12px 16px; font:500 1rem 'Space Grotesk', system-ui, sans-serif; cursor:pointer; }
+input[aria-invalid="true"] { border-color:var(--color-setor-claro); }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.pular { position:absolute; left:-9999px; z-index:100; background:var(--s2); padding:8px 16px; border-radius:8px; }
+.pular:focus { left:8px; top:8px; }
+main:focus { outline:none; }
+main { scroll-margin-top:80px; }
+#aviso { min-height:1.6em; }
 .sens { display:grid; gap:6px; }
 .atalhos { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; }
 .atalhos button { padding:8px 0; font-size:.85rem; border:1px solid #3A3B45; }

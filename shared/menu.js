@@ -66,18 +66,24 @@ function comets() {
 }
 
 function set(open) {
+  if (open === menu.hasAttribute('data-open')) return;
   menu.toggleAttribute('data-open', open);
   btn.setAttribute('aria-expanded', String(open));
   btn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
   document.body.style.overflow = open ? 'hidden' : '';
   stop();
   stop = open && !matchMedia('(prefers-reduced-motion: reduce)').matches ? comets() : () => {};
+  // com o menu aberto o resto da página não recebe foco nem é lido
+  for (const el of document.body.children) if (el !== menu) el.inert = open;
+  (open ? document.getElementById('fwg-menu-close') : btn).focus();
 }
 
 btn.addEventListener('click', () => set(!menu.hasAttribute('data-open')));
 document.getElementById('fwg-menu-close').addEventListener('click', () => set(false));
 menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+// no desktop o menu some pelo CSS; sem fechar, a página ficaria inerte
+matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches) set(false); });
 
 // Já estamos no conversor e clicamos no link "Conversor" do menu/rodapé: não recarrega, volta ao topo e a borda dos selects pisca.
 const painel = document.getElementById('conversor');

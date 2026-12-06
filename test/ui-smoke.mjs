@@ -29,12 +29,53 @@ try {
   await page.fill('#sens', '0,4');
   await page.waitForFunction(() => document.getElementById('res-sens').textContent.startsWith('1,27')); // o número anima até o valor
 
-  for (const [s, d] of [['abc', '800'], ['0,4', '0'], ['', '800'], ['0', '800'], ['-1', '800']]) {
+  for (const [s, d] of [['0,4', '0'], ['', '800'], ['0', '800'], ['-1', '800']]) {
     await page.fill('#sens', s); await page.fill('#dpi', d);
     assert.ok((await page.textContent('#erro')).trim().length > 0, `erro para ${s}/${d}`);
     for (const id of ['#res-sens', '#res-cm', '#res-in']) assert.equal(await page.textContent(id), '??');
     assert.doesNotMatch(await bodyText(), /NaN|Infinity/);
   }
+
+  for (const id of ['#sens', '#dpi', '#cm']) {
+    await page.fill(id, '');
+    await page.locator(id).pressSequentially('a4e0x,5'); // letras não entram
+    assert.equal(await page.inputValue(id), '40,5');
+  }
+
+  for (const [id, de, cima] of [['#dpi', '800', '850'], ['#sens', '0,4', '0,41'], ['#cm', '40', '41']]) {
+    await page.fill(id, de);
+    await page.press(id, 'ArrowUp');
+    assert.equal(await page.inputValue(id), cima);
+    await page.press(id, 'ArrowDown');
+    assert.equal(await page.inputValue(id), de.replace('.', ','));
+  }
+  await page.fill('#dpi', '100');
+  await page.press('#dpi', 'ArrowDown'); // não passa do mínimo
+  assert.equal(await page.inputValue('#dpi'), '100');
+
+  // leitor de tela: erro ligado ao campo, setas descritas, resultado só no valor final
+  await page.fill('#sens', '0');
+  assert.equal(await page.getAttribute('#sens', 'aria-invalid'), 'true');
+  assert.equal(await page.getAttribute('#sens', 'aria-describedby'), 'erro');
+  await page.fill('#sens', '0,4');
+  assert.equal(await page.getAttribute('#sens', 'aria-invalid'), 'false');
+  assert.equal(await page.getAttribute('#sens', 'aria-valuenow'), '0.4');
+  assert.equal(await page.textContent('#res-final'), '1,273');
+  await page.click('#copiar');
+  await page.waitForFunction(() => document.getElementById('aviso').textContent !== '');
+
+  // menu do celular prende o foco e o devolve ao botão
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.click('#fwg-menu-btn');
+  const focado = () => page.evaluate(() => document.activeElement.id);
+  assert.equal(await focado(), 'fwg-menu-close');
+  assert.equal(await page.evaluate(() => document.querySelector('main').inert), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await focado(), 'fwg-menu-btn');
+  assert.equal(await page.evaluate(() => document.querySelector('main').inert), false);
+  await page.click('#fwg-menu-btn');
+  await page.setViewportSize({ width: 1280, height: 800 }); // virou desktop com o menu aberto
+  await page.waitForFunction(() => !document.querySelector('main').inert);
 
   await page.fill('#sens', '0,4');
   await page.click('[data-dpi="1600"]');

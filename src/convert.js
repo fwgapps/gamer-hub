@@ -35,8 +35,8 @@ export function convertSens(fromYaw, sens, toYaw) {
 }
 
 export function validateInputs({ sens, dpi }, { sensMin, sensMax }) {
-  if (!Number.isFinite(dpi) || dpi < 100 || dpi > 32000) return { ok: false, error: 'Informe um DPI entre 100 e 32000.' };
-  if (!Number.isFinite(sens) || sens <= 0) return { ok: false, error: 'Informe uma sensibilidade maior que zero.' };
-  if (sens < sensMin || sens > sensMax) return { ok: false, error: `A sensibilidade deve ficar entre ${sensMin} e ${sensMax} neste jogo.` };
+  if (!Number.isFinite(dpi) || dpi < 100 || dpi > 32000) return { ok: false, campo: 'dpi', error: 'Informe um DPI entre 100 e 32000.' };
+  if (!Number.isFinite(sens) || sens <= 0) return { ok: false, campo: 'sens', error: 'Informe uma sensibilidade maior que zero.' };
+  if (sens < sensMin || sens > sensMax) return { ok: false, campo: 'sens', error: `A sensibilidade deve ficar entre ${sensMin} e ${sensMax} neste jogo.` };
   return { ok: true };
 }
