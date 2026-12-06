@@ -1,6 +1,7 @@
 {
-  "siteName": "Sensi Converter",
-  "baseUrl": "https://XXX.fwgapps.com",
+  "siteName": "Gamer Hub",
+  "basePath": "/sensibilidade",
+  "baseUrl": "https://gamerhub.fwgapps.com",
   "adsEnabled": false,
   "adsenseClient": "",
   "affiliateEnabled": false,

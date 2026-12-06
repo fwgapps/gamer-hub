@@ -14,7 +14,7 @@ node test/ui-smoke.mjs   # teste de interface (precisa de npm install e do Edge 
 
 ## Configuração (`site.config.json`)
 
-- `siteName` e `baseUrl`: nome e endereço base (usados em canonical e sitemap).
+- `siteName`, `baseUrl` e `basePath` (pasta do conversor, padrão `/sensibilidade`): nome e endereço base (usados em canonical e sitemap).
 - `adsEnabled` + `adsenseClient` (`ca-pub-...`): liga os dois espaços de anúncio. O script do AdSense só carrega depois do aceite no banner.
 - `affiliateEnabled` + `affiliateLinks` (`[{"titulo": "...", "url": "https://..."}]`): liga o bloco de afiliados.
 - `analyticsScript`: URL de um script de medição (vazio = nenhum).
@@ -34,4 +34,4 @@ server { root /var/www/sensi; location / { try_files $uri $uri/ =404; } }
 
 ## Migrar para outro domínio
 
-Mude `baseUrl`, rode o build, publique no novo domínio e, no subdomínio antigo, use `return 301 https://NOVO_DOMINIO$request_uri;`. Os caminhos (`/<origem>-para-<destino>/`) são os mesmos.
+Mude `baseUrl`, rode o build, publique no novo domínio e, no subdomínio antigo, use `return 301 https://NOVO_DOMINIO$request_uri;`. Os caminhos (`/sensibilidade/<origem>-para-<destino>/`) são os mesmos.

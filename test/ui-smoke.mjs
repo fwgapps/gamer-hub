@@ -25,7 +25,7 @@ page.on('pageerror', (e) => problems.push(String(e)));
 const bodyText = () => page.evaluate(() => document.body.innerText);
 
 try {
-  await page.goto(`${base}/valorant-para-cs2/`);
+  await page.goto(`${base}/sensibilidade/valorant-para-cs2/`);
   await page.fill('#sens', '0,4');
   assert.match(await page.textContent('#res-sens'), /^1,27/);
 
@@ -41,14 +41,14 @@ try {
   assert.equal(await page.inputValue('#de'), 'cs2');
   assert.equal(await page.inputValue('#para'), 'valorant');
 
-  await page.goto(`${base}/valorant-para-cs2/?de=cs2&para=valorant&sens=%3Cscript%3E&dpi=0`);
+  await page.goto(`${base}/sensibilidade/valorant-para-cs2/?de=cs2&para=valorant&sens=%3Cscript%3E&dpi=0`);
   assert.equal(await page.inputValue('#sens'), '0,4');
   assert.equal(await page.inputValue('#dpi'), '800');
   assert.equal(await page.locator('#resultado script, #erro script').count(), 0);
 
-  await page.goto(`${base}/valorant-para-cs2/`);
+  await page.goto(`${base}/sensibilidade/valorant-para-cs2/`);
   await page.fill('#sens', '0,7');
-  await page.goto(`${base}/valorant-para-cs2/`);
+  await page.goto(`${base}/sensibilidade/valorant-para-cs2/`);
   assert.equal(await page.inputValue('#sens'), '0,7');
 
   assert.deepEqual(problems, []);

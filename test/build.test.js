@@ -10,16 +10,18 @@ const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
 const out = tmp();
 await build({ root: '.', outDir: out });
 const read = (p) => readFileSync(join(out, p), 'utf8');
-const pairDirs = readdirSync(out).filter((d) => d.includes('-para-'));
+const B = config.basePath;
+const pairDirs = readdirSync(join(out, 'sensibilidade')).filter((d) => d.includes('-para-'));
+const pp = (d) => `sensibilidade/${d}/index.html`;
 
 test('12 páginas de par e home', () => {
   assert.equal(pairDirs.length, 12);
   assert.ok(existsSync(join(out, 'index.html')));
-  assert.ok(existsSync(join(out, 'valorant-para-cs2/index.html')));
+  assert.ok(existsSync(join(out, pp('valorant-para-cs2'))));
 });
 
 test('títulos e descrições únicos', () => {
-  const pages = [...pairDirs.map((d) => `${d}/index.html`), 'index.html', 'sobre/index.html', 'privacidade/index.html'];
+  const pages = [...pairDirs.map(pp), 'index.html', 'sensibilidade/index.html', 'sobre/index.html', 'privacidade/index.html'];
   const titles = pages.map((p) => read(p).match(/<title>(.*?)<\/title>/)[1]);
   const descs = pages.map((p) => read(p).match(/<meta name="description" content="(.*?)"/)[1]);
   assert.equal(new Set(titles).size, pages.length);
@@ -27,16 +29,17 @@ test('títulos e descrições únicos', () => {
 });
 
 test('canonical, sitemap e robots', () => {
-  for (const d of pairDirs) assert.ok(read(`${d}/index.html`).includes(`<link rel="canonical" href="${config.baseUrl}/${d}/">`));
+  for (const d of pairDirs) assert.ok(read(pp(d)).includes(`<link rel="canonical" href="${config.baseUrl}${B}/${d}/">`));
   const sm = read('sitemap.xml');
-  for (const d of [...pairDirs, 'sobre', 'privacidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
+  for (const d of pairDirs) assert.ok(sm.includes(`<loc>${config.baseUrl}${B}/${d}/</loc>`));
+  for (const d of ['sobre', 'privacidade', 'sensibilidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
   assert.ok(sm.includes(`<loc>${config.baseUrl}/</loc>`));
-  assert.equal((sm.match(/<loc>/g) || []).length, 15);
+  assert.equal((sm.match(/<loc>/g) || []).length, 16);
   assert.ok(read('robots.txt').includes(`Sitemap: ${config.baseUrl}/sitemap.xml`));
 });
 
 test('páginas de par embutem games-data', () => {
-  assert.ok(read('valorant-para-cs2/index.html').includes('id="games-data"'));
+  assert.ok(read(pp('valorant-para-cs2')).includes('id="games-data"'));
 });
 
 test('nenhum host fixo em templates, src ou build', () => {
@@ -52,7 +55,7 @@ test('nota maliciosa é escapada', async () => {
   writeFileSync(join(root, 'data/games.json'), JSON.stringify(g));
   const o = tmp();
   await build({ root, outDir: o });
-  const html = readFileSync(join(o, 'valorant-para-cs2/index.html'), 'utf8');
+  const html = readFileSync(join(o, pp('valorant-para-cs2')), 'utf8');
   assert.ok(!html.includes('<img src=x'));
   assert.ok(html.includes('&lt;img'));
 });
@@ -63,11 +66,11 @@ const buildWith = async (patch) => {
   writeFileSync(join(root, 'site.config.json'), JSON.stringify({ ...config, ...patch }));
   const o = tmp();
   await build({ root, outDir: o });
-  return readFileSync(join(o, 'valorant-para-cs2/index.html'), 'utf8');
+  return readFileSync(join(o, pp('valorant-para-cs2')), 'utf8');
 };
 
 test('flags desligadas: sem anúncio nem afiliado', () => {
-  const html = read('valorant-para-cs2/index.html');
+  const html = read(pp('valorant-para-cs2'));
   for (const s of ['adsbygoogle', 'googlesyndication', 'sponsored', 'class="afiliados"']) assert.ok(!html.includes(s), s);
 });
 
