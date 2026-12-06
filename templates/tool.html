@@ -1,18 +1,26 @@
 <h1>{{heading}}</h1>
 <section class="painel" id="conversor">
   <form id="form" novalidate>
-    <label>Jogo de origem <select id="de">{{{optionsDe}}}</select></label>
-    <label>Sensibilidade <input id="sens" inputmode="decimal" autocomplete="off" value="{{sensDefault}}"></label>
-    <label>DPI <input id="dpi" inputmode="numeric" autocomplete="off" value="800"></label>
+    <label>Jogo de origem <select id="de" autocomplete="off">{{{optionsDe}}}</select></label>
+    <div class="sens">
+      <label>Sensibilidade <input id="sens" inputmode="decimal" autocomplete="off" value="{{sensDefault}}"></label>
+      <label>ou escolha pelos cm por volta (360°) <input id="cm" inputmode="decimal" autocomplete="off" value="{{resCm}}"></label>
+    </div>
+    <div class="dpi">
+      <label>DPI <input id="dpi" inputmode="numeric" autocomplete="off" value="800"></label>
+      <div class="atalhos" role="group" aria-label="Valores comuns de DPI"><button type="button" data-dpi="400" aria-pressed="false">400</button><button type="button" data-dpi="800" aria-pressed="true">800</button><button type="button" data-dpi="1600" aria-pressed="false">1600</button><button type="button" data-dpi="3200" aria-pressed="false">3200</button></div>
+    </div>
     <button type="button" id="inverter">⇄ Inverter</button>
-    <label>Jogo de destino <select id="para">{{{optionsPara}}}</select></label>
+    <label>Jogo de destino <select id="para" autocomplete="off">{{{optionsPara}}}</select></label>
   </form>
   <p id="erro" class="erro" role="alert" hidden></p>
   <div id="resultado" class="resultado">
     <span class="rotulo">Sensibilidade no destino</span>
     <output id="res-sens" class="numero">{{resSens}}</output>
-    <div class="barra"><div id="barra-cm" style="width:{{barra}}%"></div></div>
-    <span>cm/360: <b id="res-cm">{{resCm}}</b> · polegadas/360: <b id="res-in">{{resIn}}</b></span>
+    <p class="volta">Para dar uma volta completa (360°), você arrasta o mouse por <b><span id="res-cm">{{resCm}}</span> cm</b></p>
+    <div class="pad" aria-hidden="true"><div class="trilho"><div id="barra-cm" style="width:{{barra}}%"><span class="mouse"></span></div></div></div>
+    <span id="pad-legenda" class="rotulo">{{padLegenda}}</span>
+    <span class="rotulo">Mesma distância no <span id="nome-de">{{nomeDe}}</span> e no <span id="nome-para">{{nomePara}}</span> · <span id="res-in">{{resIn}}</span> polegadas</span>
     <button type="button" id="copiar" class="principal">Copiar</button>
     <button type="button" id="link">Copiar link</button>
   </div>

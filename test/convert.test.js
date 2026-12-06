@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNumber, cmPer360, inchesPer360, convertSens, validateInputs } from '../src/convert.js';
+import { parseNumber, cmPer360, inchesPer360, convertSens, validateInputs, padPercent, padLegend, PAD_CM, sensFromCm } from '../src/convert.js';
 
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} não está a ${tol} de ${b}`);
 const YAWS = [0.022, 0.07, 0.0066];
@@ -51,4 +51,17 @@ test('RangeError para valores <= 0', () => {
   assert.throws(() => convertSens(0, 1, 0.07), RangeError);
   assert.throws(() => convertSens(0.022, 0, 0.07), RangeError);
   assert.throws(() => convertSens(0.022, 1, 0), RangeError);
+});
+
+test('mousepad: percentual limitado e aviso quando passa do tamanho', () => {
+  assert.equal(padPercent(0), 0);
+  assert.equal(padPercent(PAD_CM / 2), 50);
+  assert.equal(padPercent(200), 100);
+  assert.match(padLegend(PAD_CM), /representa/);
+  assert.match(padLegend(PAD_CM + 1), /levantar/);
+});
+
+test('sensFromCm é o inverso de cmPer360', () => {
+  near(sensFromCm(0.022, cmPer360(0.022, 1.24, 800), 800), 1.24, 1e-9);
+  assert.throws(() => sensFromCm(0.022, 0, 800), RangeError);
 });

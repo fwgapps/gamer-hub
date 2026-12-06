@@ -27,16 +27,28 @@ const bodyText = () => page.evaluate(() => document.body.innerText);
 try {
   await page.goto(`${base}/sensibilidade/valorant-para-cs2/`);
   await page.fill('#sens', '0,4');
-  assert.match(await page.textContent('#res-sens'), /^1,27/);
+  await page.waitForFunction(() => document.getElementById('res-sens').textContent.startsWith('1,27')); // o número anima até o valor
 
   for (const [s, d] of [['abc', '800'], ['0,4', '0'], ['', '800'], ['0', '800'], ['-1', '800']]) {
     await page.fill('#sens', s); await page.fill('#dpi', d);
     assert.ok((await page.textContent('#erro')).trim().length > 0, `erro para ${s}/${d}`);
-    assert.equal(await page.isHidden('#resultado'), true);
+    for (const id of ['#res-sens', '#res-cm', '#res-in']) assert.equal(await page.textContent(id), '??');
     assert.doesNotMatch(await bodyText(), /NaN|Infinity/);
   }
 
-  await page.fill('#sens', '0,4'); await page.fill('#dpi', '800');
+  await page.fill('#sens', '0,4');
+  await page.click('[data-dpi="1600"]');
+  assert.equal(await page.inputValue('#dpi'), '1600');
+  assert.equal(await page.getAttribute('[data-dpi="1600"]', 'aria-pressed'), 'true');
+  await page.fill('#dpi', '950'); // valor livre: nenhum atalho marcado
+  assert.equal(await page.locator('[data-dpi][aria-pressed="true"]').count(), 0);
+  await page.click('[data-dpi="800"]');
+  await page.fill('#cm', '40'); // Valorant, 800 DPI: 40 cm = 0,408
+  assert.equal(await page.inputValue('#sens'), '0,408');
+  await page.fill('#cm', ''); // campo incompleto não apaga a sensibilidade
+  assert.equal(await page.inputValue('#sens'), '0,408');
+  await page.fill('#sens', '0,4');
+  assert.equal(await page.inputValue('#cm'), '40,8');
   await page.click('#inverter');
   await page.waitForURL(/\/sensibilidade\/cs2-para-valorant\//);
   assert.equal(await page.inputValue('#sens'), '0,4');

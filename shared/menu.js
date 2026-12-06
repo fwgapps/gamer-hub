@@ -79,11 +79,29 @@ document.getElementById('fwg-menu-close').addEventListener('click', () => set(fa
 menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
 
-// Clicar no link da página em que já estamos não recarrega: só volta ao topo.
+// Já estamos no conversor e clicamos no link "Conversor" do menu/rodapé: não recarrega, volta ao topo e a borda dos selects pisca.
+const painel = document.getElementById('conversor');
+const base = painel && JSON.parse(document.getElementById('page-defaults')?.textContent ?? '{}').base;
 document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href]');
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
-  if (a.origin !== location.origin || a.pathname !== location.pathname || a.hash) return;
+  if (a.origin !== location.origin || a.hash) return;
+  const here = a.pathname === location.pathname;
+  const toolLink = painel && base && a.pathname.startsWith(base) && a.closest('header, footer'); // link de navegação para qualquer par do conversor
+  if (!here && !toolLink) return;
   e.preventDefault();
-  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  piscar();
 });
+
+function piscar() {
+  if (!painel) return;
+  painel.classList.remove('destaque');
+  void painel.offsetWidth; // reinicia a animação se clicarem de novo
+  painel.classList.add('destaque');
+  painel.addEventListener('animationend', () => painel.classList.remove('destaque'), { once: true });
+}
+
+// Chegou ao conversor vindo de outra página do site (link, troca de jogo, inverter): pisca também. Visita de fora, F5 e voltar, não.
+if (performance.getEntriesByType('navigation')[0]?.type === 'navigate' && document.referrer.startsWith(`${location.origin}/`)) piscar();

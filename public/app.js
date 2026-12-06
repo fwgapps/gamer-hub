@@ -1,4 +1,4 @@
-import { parseNumber, convertSens, cmPer360, inchesPer360, validateInputs } from './convert.js';
+import { parseNumber, convertSens, cmPer360, inchesPer360, sensFromCm, padPercent, padLegend, validateInputs } from './convert.js';
 import { parseState, serializeState } from './state.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,22 +25,44 @@ $('sens').value = String(s0.sens).replace('.', ',');
 $('dpi').value = String(s0.dpi);
 
 let last = '';
+let shown = { res: 0, cm: 0, pol: 0 };
+let raf = 0;
+
+// Números e barra sobem ou descem do valor atual até o novo; entrada inválida vira "??" e a barra esvazia.
+// Só texto e uma barra curta, em 0,5 s: roda também com movimento reduzido.
+function animate(target, decimals, valid) {
+  cancelAnimationFrame(raf);
+  const start = { ...shown }, t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, Math.max(0, (now - t0) / 500));
+    const ease = 1 - (1 - p) ** 3;
+    for (const k in shown) shown[k] = start[k] + (target[k] - start[k]) * ease;
+    $('res-sens').textContent = valid ? fmt(shown.res, decimals) : '??';
+    $('res-cm').textContent = valid ? fmt(shown.cm, 1) : '??';
+    $('res-in').textContent = valid ? fmt(shown.pol, 1) : '??';
+    $('barra-cm').style.width = `${padPercent(shown.cm)}%`;
+    if (p < 1) raf = requestAnimationFrame(step);
+  };
+  step(t0);
+}
 
 function render() {
+  for (const b of document.querySelectorAll('[data-dpi]')) b.setAttribute('aria-pressed', String(Number(b.dataset.dpi) === parseNumber($('dpi').value)));
   const from = game($('de').value), to = game($('para').value);
   const sens = parseNumber($('sens').value), dpi = parseNumber($('dpi').value);
   const v = validateInputs({ sens, dpi }, { sensMin: from.sensMin, sensMax: from.sensMax });
   $('erro').hidden = v.ok;
   $('erro').textContent = v.ok ? '' : v.error;
-  $('resultado').hidden = !v.ok;
-  if (!v.ok) { last = ''; return; }
+  // o campo de cm acompanha a sensibilidade, menos enquanto se digita nele
+  if (document.activeElement !== $('cm')) $('cm').value = v.ok ? fmt(cmPer360(from.yaw, sens, dpi), 1) : '';
+  if (!v.ok) { last = ''; $('pad-legenda').textContent = padLegend(0); animate({ res: 0, cm: 0, pol: 0 }, 0, false); return; }
   const res = convertSens(from.yaw, sens, to.yaw);
   const cm = cmPer360(from.yaw, sens, dpi);
   last = fmt(res, to.decimais);
-  $('res-sens').textContent = last;
-  $('res-cm').textContent = fmt(cm, 1);
-  $('res-in').textContent = fmt(inchesPer360(cm), 1);
-  $('barra-cm').style.width = `${Math.min(100, (cm / 80) * 100)}%`;
+  $('pad-legenda').textContent = padLegend(cm);
+  $('nome-de').textContent = from.nome;
+  $('nome-para').textContent = to.nome;
+  animate({ res, cm, pol: inchesPer360(cm) }, to.decimais, true);
   try { localStorage.setItem(KEY, JSON.stringify({ from: from.slug, to: to.slug, sens, dpi })); } catch { /* sem armazenamento */ }
 }
 
@@ -56,6 +78,15 @@ function goToPair() {
 }
 
 for (const id of ['sens', 'dpi']) $(id).addEventListener('input', render);
+$('cm').addEventListener('input', () => {
+  const cm = parseNumber($('cm').value), dpi = parseNumber($('dpi').value), from = game($('de').value);
+  if (!(cm > 0 && dpi > 0)) return; // incompleto: mantém a sensibilidade atual
+  $('sens').value = fmt(sensFromCm(from.yaw, cm, dpi), from.decimais);
+  render();
+});
+// ao sair do campo, mostra o valor real (a sensibilidade é arredondada às casas que o jogo aceita)
+$('cm').addEventListener('blur', render);
+for (const b of document.querySelectorAll('[data-dpi]')) b.addEventListener('click', () => { $('dpi').value = b.dataset.dpi; render(); });
 for (const id of ['de', 'para']) $(id).addEventListener('change', goToPair);
 $('inverter').addEventListener('click', () => {
   [$('de').value, $('para').value] = [$('para').value, $('de').value];

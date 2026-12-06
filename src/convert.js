@@ -13,6 +13,18 @@ export function cmPer360(yaw, sens, dpi) {
   return (360 / (yaw * sens * dpi)) * 2.54;
 }
 
+// Desenho do resultado: o trajeto do mouse sobre um mousepad grande.
+export const PAD_CM = 45;
+export const padPercent = (cm) => Math.min(100, (cm / PAD_CM) * 100);
+export const padLegend = (cm) => (cm > PAD_CM
+  ? `Passa de um mousepad de ${PAD_CM} cm: você teria que levantar o mouse.`
+  : `O quadro representa um mousepad de ${PAD_CM} cm de largura.`);
+
+export function sensFromCm(yaw, cm, dpi) {
+  positive('yaw', yaw); positive('cm', cm); positive('dpi', dpi);
+  return (360 * 2.54) / (yaw * cm * dpi);
+}
+
 export function inchesPer360(cm) {
   return cm / 2.54;
 }

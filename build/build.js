@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadGames, getGame } from '../src/games.js';
 import { pairs, pairSlug } from '../src/pairs.js';
 import { pairContent } from '../src/content.js';
-import { convertSens, cmPer360, inchesPer360 } from '../src/convert.js';
+import { convertSens, cmPer360, inchesPer360, padPercent, padLegend } from '../src/convert.js';
 import { escapeHtml, fill, renderPage, renderSitemap, renderRobots } from './render.js';
 
 // "<" escapado para o JSON não fechar o <script> nem virar HTML
@@ -45,7 +45,10 @@ export async function build({ root, outDir }) {
       resSens: fmt(convertSens(from.yaw, d.sens, to.yaw), to.decimais),
       resCm: fmt(cm, 1),
       resIn: fmt(inchesPer360(cm), 1),
-      barra: String(Math.min(100, (cm / 80) * 100)),
+      barra: String(padPercent(cm)),
+      padLegenda: padLegend(cm),
+      nomeDe: from.nome,
+      nomePara: to.nome,
       sensDefault: String(d.sens).replace('.', ','),
       extra,
       ad1: slot,
