@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, existsSync, writeFileSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { build } from '../build/build.js';
+
+const tmp = () => mkdtempSync(join(tmpdir(), 'b-'));
+const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
+const out = tmp();
+await build({ root: '.', outDir: out });
+const read = (p) => readFileSync(join(out, p), 'utf8');
+const pairDirs = readdirSync(out).filter((d) => d.includes('-para-'));
+
+test('12 páginas de par e home', () => {
+  assert.equal(pairDirs.length, 12);
+  assert.ok(existsSync(join(out, 'index.html')));
+  assert.ok(existsSync(join(out, 'valorant-para-cs2/index.html')));
+});
+
+test('títulos e descrições únicos', () => {
+  const pages = [...pairDirs.map((d) => `${d}/index.html`), 'index.html', 'sobre/index.html', 'privacidade/index.html'];
+  const titles = pages.map((p) => read(p).match(/<title>(.*?)<\/title>/)[1]);
+  const descs = pages.map((p) => read(p).match(/<meta name="description" content="(.*?)"/)[1]);
+  assert.equal(new Set(titles).size, pages.length);
+  assert.equal(new Set(descs).size, pages.length);
+});
+
+test('canonical, sitemap e robots', () => {
+  for (const d of pairDirs) assert.ok(read(`${d}/index.html`).includes(`<link rel="canonical" href="${config.baseUrl}/${d}/">`));
+  const sm = read('sitemap.xml');
+  for (const d of [...pairDirs, 'sobre', 'privacidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
+  assert.ok(sm.includes(`<loc>${config.baseUrl}/</loc>`));
+  assert.equal((sm.match(/<loc>/g) || []).length, 15);
+  assert.ok(read('robots.txt').includes(`Sitemap: ${config.baseUrl}/sitemap.xml`));
+});
+
+test('páginas de par embutem games-data', () => {
+  assert.ok(read('valorant-para-cs2/index.html').includes('id="games-data"'));
+});
+
+test('nenhum host fixo em templates, src ou build', () => {
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+  for (const f of [...walk('templates'), ...walk('src'), ...walk('build')]) assert.ok(!readFileSync(f, 'utf8').includes('fwgapps.com'), f);
+});
+
+test('nota maliciosa é escapada', async () => {
+  const root = tmp();
+  for (const p of ['data', 'templates', 'src', 'public', 'site.config.json']) cpSync(p, join(root, p), { recursive: true });
+  const g = JSON.parse(readFileSync('data/games.json', 'utf8'));
+  g[0].nota = '<img src=x onerror=alert(1)>';
+  writeFileSync(join(root, 'data/games.json'), JSON.stringify(g));
+  const o = tmp();
+  await build({ root, outDir: o });
+  const html = readFileSync(join(o, 'valorant-para-cs2/index.html'), 'utf8');
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(html.includes('&lt;img'));
+});

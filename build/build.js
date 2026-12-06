@@ -1,0 +1,64 @@
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadGames } from '../src/games.js';
+import { pairs, pairSlug } from '../src/pairs.js';
+import { pairContent } from '../src/content.js';
+import { escapeHtml, fill, renderPage, renderSitemap, renderRobots } from './render.js';
+
+// "<" escapado para o JSON não fechar o <script> nem virar HTML
+const safeJson = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+
+export async function build({ root, outDir }) {
+  const config = JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8'));
+  const games = loadGames(join(root, 'data/games.json'));
+  const layout = readFileSync(join(root, 'templates/layout.html'), 'utf8');
+  const tool = readFileSync(join(root, 'templates/tool.html'), 'utf8');
+  rmSync(outDir, { recursive: true, force: true });
+  const paths = [];
+  const write = (path, html) => {
+    const dir = join(outDir, path);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'index.html'), html);
+    paths.push(`/${path}${path ? '/' : ''}`.replace('//', '/'));
+  };
+  const page = (path, title, description, bodyHtml) =>
+    renderPage({ layout, config, path: `/${path}${path ? '/' : ''}`, title, description, bodyHtml });
+  const toolHtml = (heading, d, extra) =>
+    fill(tool, {
+      heading,
+      sensDefault: String(d.sens).replace('.', ','),
+      extra,
+      gamesJson: safeJson(games),
+      defaultsJson: safeJson(d),
+    });
+
+  const first = games[0], second = games[1];
+  write('', page('', `${config.siteName}: conversor de sensibilidade entre jogos`,
+    `Converta a sensibilidade do mouse entre ${games.map((g) => g.nome).join(', ')} mantendo o mesmo cm/360.`,
+    toolHtml('Conversor de sensibilidade entre jogos', { from: first.slug, to: second.slug, sens: first.sensExemplo, dpi: 800 },
+      `<section class="textos"><h2>Conversões disponíveis</h2><ul>${pairs(games).map((p) => `<li><a href="/${pairSlug(p.from, p.to)}/">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`)));
+
+  for (const { from, to } of pairs(games)) {
+    const c = pairContent(from, to);
+    const links = pairs(games).filter((p) => p.from === from || p.to === to).filter((p) => !(p.from === from && p.to === to));
+    const extra = `<section class="textos">${c.sections.map((s) => `<h2>${escapeHtml(s.h)}</h2><p>${escapeHtml(s.p)}</p>`).join('')}
+<h2>Perguntas frequentes</h2>${c.faq.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}
+<h2>Outras conversões</h2><ul>${links.map((p) => `<li><a href="/${pairSlug(p.from, p.to)}/">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`;
+    write(pairSlug(from, to), page(pairSlug(from, to), c.title, c.description,
+      toolHtml(c.title, { from: from.slug, to: to.slug, sens: from.sensExemplo, dpi: 800 }, extra)));
+  }
+
+  write('sobre', page('sobre', `Sobre o ${config.siteName}`, 'O que é este conversor e de onde vêm as fórmulas.', '<h1>Sobre</h1><p>Texto em preparação.</p>'));
+  write('privacidade', page('privacidade', `Política de privacidade do ${config.siteName}`, 'Como tratamos dados, cookies e anúncios.', '<h1>Política de privacidade</h1><p>Texto em preparação.</p>'));
+
+  writeFileSync(join(outDir, 'sitemap.xml'), renderSitemap(config.baseUrl, paths));
+  writeFileSync(join(outDir, 'robots.txt'), renderRobots(config.baseUrl));
+
+  const assets = join(outDir, 'assets');
+  mkdirSync(assets, { recursive: true });
+  for (const f of ['convert.js', 'state.js', 'consent.js']) if (existsSync(join(root, 'src', f))) cpSync(join(root, 'src', f), join(assets, f));
+  if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), assets, { recursive: true });
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await build({ root: '.', outDir: 'dist' });

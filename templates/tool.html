@@ -1,0 +1,23 @@
+<h1>{{heading}}</h1>
+<section class="painel" id="conversor">
+  <form id="form" novalidate>
+    <label>Jogo de origem <select id="de"></select></label>
+    <label>Sensibilidade <input id="sens" inputmode="decimal" autocomplete="off" value="{{sensDefault}}"></label>
+    <label>DPI <input id="dpi" inputmode="numeric" autocomplete="off" value="800"></label>
+    <button type="button" id="inverter">⇄ Inverter</button>
+    <label>Jogo de destino <select id="para"></select></label>
+  </form>
+  <p id="erro" class="erro" role="alert" hidden></p>
+  <div id="resultado" class="resultado" hidden>
+    <span class="rotulo">Sensibilidade no destino</span>
+    <output id="res-sens" class="numero"></output>
+    <div class="barra"><div id="barra-cm"></div></div>
+    <span>cm/360: <b id="res-cm"></b> · polegadas/360: <b id="res-in"></b></span>
+    <button type="button" id="copiar" class="principal">Copiar</button>
+    <button type="button" id="link">Copiar link</button>
+  </div>
+</section>
+{{{extra}}}
+<script type="application/json" id="games-data">{{{gamesJson}}}</script>
+<script type="application/json" id="page-defaults">{{{defaultsJson}}}</script>
+<script type="module" src="/assets/app.js"></script>
