@@ -1,6 +1,7 @@
 {
   "siteName": "Gamer Hub",
   "basePath": "/sensibilidade",
+  "defaultPair": { "from": "cs2", "to": "valorant" },
   "baseUrl": "https://gamerhub.fwgapps.com",
   "adsEnabled": false,
   "adsenseClient": "",

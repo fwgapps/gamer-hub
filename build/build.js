@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadGames } from '../src/games.js';
+import { loadGames, getGame } from '../src/games.js';
 import { pairs, pairSlug } from '../src/pairs.js';
 import { pairContent } from '../src/content.js';
 import { escapeHtml, fill, renderPage, renderSitemap, renderRobots } from './render.js';
@@ -43,11 +43,15 @@ export async function build({ root, outDir }) {
       defaultsJson: safeJson({ ...d, base: href('') }),
     });
 
-  const first = games[0], second = games[1];
-  write(under(''), page(under(''), `${config.siteName}: conversor de sensibilidade entre jogos`,
-    `Converta a sensibilidade do mouse entre ${games.map((g) => g.nome).join(', ')} mantendo o mesmo cm/360.`,
-    toolHtml('Conversor de sensibilidade entre jogos', { from: first.slug, to: second.slug, sens: first.sensExemplo, dpi: 800 },
-      `<section class="textos"><h2>Conversões disponíveis</h2><ul>${pairs(games).map((p) => `<li><a href="${href(pairSlug(p.from, p.to))}">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`)));
+  const dp = config.defaultPair ?? {};
+  const defFrom = getGame(games, dp.from) ?? games[0];
+  const defTo = getGame(games, dp.to) ?? games.find((g) => g !== defFrom);
+  const defHref = href(pairSlug(defFrom, defTo));
+  // /sensibilidade/ não tem conteúdo próprio: leva ao par padrão e não entra no sitemap
+  mkdirSync(join(outDir, under('')), { recursive: true });
+  writeFileSync(join(outDir, under(''), 'index.html'), renderPage({ layout, config, path: href(''), title: `${config.siteName}: conversor de sensibilidade`, description: 'Conversor de sensibilidade entre jogos.',
+    extraHead: `<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${defHref}">`,
+    bodyHtml: `<p><a href="${defHref}">Ir para o conversor</a></p>` }).replace(`href="${config.baseUrl}${href('')}"`, `href="${config.baseUrl}${defHref}"`));
 
   for (const { from, to } of pairs(games)) {
     const c = pairContent(from, to);
@@ -60,7 +64,7 @@ export async function build({ root, outDir }) {
   }
 
   write('', page('', `${config.siteName}: ferramentas para gamers`, 'Ferramentas gratuitas para jogadores, em português.',
-    `<h1>${escapeHtml(config.siteName)}</h1><section class="textos"><h2>Ferramentas</h2><ul><li><a href="${href('')}">Conversor de sensibilidade entre jogos</a></li></ul></section>`));
+    `<h1>${escapeHtml(config.siteName)}</h1><section class="textos"><h2>Conversor de sensibilidade entre jogos</h2><p><a href="${defHref}">Abrir o conversor</a></p><ul>${pairs(games).map((p) => `<li><a href="${href(pairSlug(p.from, p.to))}">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`));
   write('sobre', page('sobre', `Sobre o ${config.siteName}`, 'O que é este conversor e de onde vêm as fórmulas.', readFileSync(join(root, 'templates/sobre.html'), 'utf8')));
   write('privacidade', page('privacidade', `Política de privacidade do ${config.siteName}`, 'Como tratamos dados, cookies e anúncios.', readFileSync(join(root, 'templates/privacidade.html'), 'utf8')));
 

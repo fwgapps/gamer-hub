@@ -21,7 +21,7 @@ test('12 páginas de par e home', () => {
 });
 
 test('títulos e descrições únicos', () => {
-  const pages = [...pairDirs.map(pp), 'index.html', 'sensibilidade/index.html', 'sobre/index.html', 'privacidade/index.html'];
+  const pages = [...pairDirs.map(pp), 'index.html', 'sobre/index.html', 'privacidade/index.html'];
   const titles = pages.map((p) => read(p).match(/<title>(.*?)<\/title>/)[1]);
   const descs = pages.map((p) => read(p).match(/<meta name="description" content="(.*?)"/)[1]);
   assert.equal(new Set(titles).size, pages.length);
@@ -32,9 +32,9 @@ test('canonical, sitemap e robots', () => {
   for (const d of pairDirs) assert.ok(read(pp(d)).includes(`<link rel="canonical" href="${config.baseUrl}${B}/${d}/">`));
   const sm = read('sitemap.xml');
   for (const d of pairDirs) assert.ok(sm.includes(`<loc>${config.baseUrl}${B}/${d}/</loc>`));
-  for (const d of ['sobre', 'privacidade', 'sensibilidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
+  for (const d of ['sobre', 'privacidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
   assert.ok(sm.includes(`<loc>${config.baseUrl}/</loc>`));
-  assert.equal((sm.match(/<loc>/g) || []).length, 16);
+  assert.equal((sm.match(/<loc>/g) || []).length, 15);
   assert.ok(read('robots.txt').includes(`Sitemap: ${config.baseUrl}/sitemap.xml`));
 });
 
@@ -86,4 +86,12 @@ test('adsEnabled mostra espaços, mas sem script de terceiros no HTML', async ()
   assert.equal((html.match(/class="anuncio"/g) || []).length, 2);
   assert.ok(!html.includes('googlesyndication'));
   assert.ok(html.includes('data-ads-enabled="true"'));
+});
+
+test('/sensibilidade/ redireciona para CS2 → Valorant e fica fora do sitemap', () => {
+  const html = read('sensibilidade/index.html');
+  assert.ok(html.includes('url=/sensibilidade/cs2-para-valorant/'));
+  assert.ok(html.includes(`<link rel="canonical" href="${config.baseUrl}/sensibilidade/cs2-para-valorant/">`));
+  assert.ok(html.includes('noindex'));
+  assert.ok(!read('sitemap.xml').includes(`${config.baseUrl}/sensibilidade/</loc>`));
 });
