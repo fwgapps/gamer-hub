@@ -1,0 +1,6 @@
+[
+  {"slug":"valorant","nome":"Valorant","yaw":0.07,"sensMin":0.01,"sensMax":10,"decimais":3,"sensExemplo":0.4,"nota":"O Valorant usa o mesmo yaw em qualquer resolução e FOV, então o cm/360 não muda ao trocar de tela."},
+  {"slug":"cs2","nome":"CS2","yaw":0.022,"sensMin":0.01,"sensMax":10,"decimais":3,"sensExemplo":1.2,"nota":"No CS2 a sensibilidade aceita três casas decimais; use todas para uma conversão fiel."},
+  {"slug":"apex","nome":"Apex Legends","yaw":0.022,"sensMin":0.1,"sensMax":10,"decimais":2,"sensExemplo":1.5,"nota":"A Apex tem o mesmo yaw do CS2, por isso a conversão entre os dois é de 1 para 1."},
+  {"slug":"overwatch-2","nome":"Overwatch 2","yaw":0.0066,"sensMin":0.1,"sensMax":100,"decimais":2,"sensExemplo":5,"nota":"O Overwatch 2 usa números de sensibilidade bem maiores que os de CS2 ou Valorant, pois o yaw é menor."}
+]
