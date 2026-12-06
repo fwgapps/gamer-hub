@@ -34,3 +34,4 @@ button.principal { background:var(--acento); font-weight:700; }
 .afiliados { margin-top:32px; background:var(--s1); border-radius:16px; padding:16px; }
 #banner-consentimento { position:fixed; left:0; right:0; bottom:0; background:var(--s1); padding:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:center; }
 #banner-consentimento p { margin:0; flex:1 1 260px; }
+.textos p, .textos li { max-width:65ch; }
