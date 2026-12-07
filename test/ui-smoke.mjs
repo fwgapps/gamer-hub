@@ -97,10 +97,27 @@ try {
   assert.equal(await page.inputValue('#de'), 'cs2');
   assert.equal(await page.inputValue('#para'), 'valorant');
 
-  await page.selectOption('#para', 'apex');
+  // pesquisa: filtra, ignora maiúsculas, Esc e texto sem resultado não trocam o jogo
+  await page.fill('#para-busca', 'zzz');
+  assert.match(await page.textContent('#para-lista'), /Nenhum jogo encontrado/);
+  await page.press('#para-busca', 'Enter');
+  await page.press('#para-busca', 'Escape');
+  assert.equal(await page.inputValue('#para-busca'), 'Valorant');
+  assert.equal(await page.inputValue('#para'), 'valorant');
+  assert.equal(await page.isVisible('#para-lista'), false);
+  await page.click('#para-busca');
+  assert.equal(await page.locator('#para-lista [data-valor]').count(), 4);
+  await page.fill('#para-busca', 'APE');
+  assert.deepEqual(await page.locator('#para-lista li').allTextContents(), ['Apex Legends']);
+  await page.press('#para-busca', 'Enter');
   await page.waitForURL(/\/sensibilidade\/cs2-para-apex\//);
   assert.match(await page.textContent('h1'), /Counter Strike 2 para o Apex Legends/);
   assert.equal(await page.inputValue('#sens'), '0,4');
+
+  await page.click('#de-busca'); // com o mouse
+  await page.click('#de-lista [data-valor="overwatch-2"]');
+  await page.waitForURL(/\/sensibilidade\/overwatch-2-para-apex\//);
+  assert.equal(await page.inputValue('#de-busca'), 'Overwatch 2');
 
   await page.goto(`${base}/sensibilidade/valorant-para-cs2/?de=cs2&para=valorant&sens=%3Cscript%3E&dpi=0`);
   assert.equal(await page.inputValue('#sens'), '0,4');

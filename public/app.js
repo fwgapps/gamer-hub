@@ -1,5 +1,6 @@
 import { parseNumber, convertSens, cmPer360, inchesPer360, sensFromCm, padPercent, padLegend, validateInputs } from './convert.js';
 import { parseState, serializeState } from './state.js';
+import { comboBusca } from './combo.js';
 
 const $ = (id) => document.getElementById(id);
 const games = JSON.parse($('games-data').textContent);
@@ -21,6 +22,7 @@ function initialState() {
 const s0 = initialState();
 $('de').value = s0.from;
 $('para').value = s0.to;
+for (const id of ['de', 'para']) comboBusca($(id));
 $('sens').value = String(s0.sens).replace('.', ',');
 $('dpi').value = String(s0.dpi);
 
@@ -149,9 +151,4 @@ $('inverter').addEventListener('click', () => {
   goToPair();
 });
 $('copiar').addEventListener('click', () => copy(last));
-$('link').addEventListener('click', () => {
-  const sens = parseNumber($('sens').value), dpi = parseNumber($('dpi').value);
-  const ok = Number.isFinite(sens) && Number.isFinite(dpi);
-  copy(ok ? location.origin + location.pathname + serializeState({ from: $('de').value, to: $('para').value, sens, dpi }) : '');
-});
 render();

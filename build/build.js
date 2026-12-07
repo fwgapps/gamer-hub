@@ -76,9 +76,14 @@ export async function build({ root, outDir }) {
   for (const { from, to } of pairs(games)) {
     const c = pairContent(from, to);
     const links = pairs(games).filter((p) => p.from === from || p.to === to).filter((p) => !(p.from === from && p.to === to));
-    const extra = `<section class="textos">${c.sections.map((s) => `<h2>${escapeHtml(s.h)}</h2><p>${escapeHtml(s.p)}</p>`).join('')}
+    const extra = `<section class="textos">
+<h2>Como a conta funciona</h2><p>${escapeHtml(c.conta)}</p><p class="formula">${escapeHtml(c.formula)}</p>
+<table><caption>Valores prontos com 800 DPI</caption>
+<thead><tr><th scope="col">${escapeHtml(from.nome)}</th><th scope="col">${escapeHtml(to.nome)}</th><th scope="col">cm por volta</th></tr></thead>
+<tbody>${c.tabela.map((l) => `<tr>${l.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+<h2>Dicas</h2>${c.dicas.map((d) => `<p>${escapeHtml(d)}</p>`).join('')}
 <h2>Perguntas frequentes</h2>${c.faq.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('')}
-<h2>Outras conversões</h2><ul>${links.map((p) => `<li><a href="${href(pairSlug(p.from, p.to))}">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`;
+<h2>Outras conversões</h2><ul class="pares">${links.map((p) => `<li><a href="${href(pairSlug(p.from, p.to))}">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`;
     write(under(pairSlug(from, to)), page(under(pairSlug(from, to)), c.title, c.description,
       toolHtml(c.title, { from: from.slug, to: to.slug, sens: from.sensExemplo, dpi: 800 }, extra)));
   }
