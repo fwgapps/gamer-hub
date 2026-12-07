@@ -132,6 +132,18 @@ for (const id in passos) $(id).addEventListener('keydown', (e) => {
 $('cm').addEventListener('blur', render);
 for (const b of document.querySelectorAll('[data-dpi]')) b.addEventListener('click', () => { $('dpi').value = b.dataset.dpi; render(); });
 for (const id of ['de', 'para']) $(id).addEventListener('change', goToPair);
+// digitar no seletor de jogo acha pelo nome ou por apelido (ex.: "CS2" abre "Counter Strike 2")
+const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+let busca = '', limparBusca = 0;
+for (const id of ['de', 'para']) $(id).addEventListener('keydown', (e) => {
+  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || !norm(e.key)) return;
+  e.preventDefault();
+  clearTimeout(limparBusca);
+  busca += norm(e.key);
+  limparBusca = setTimeout(() => { busca = ''; }, 1000);
+  const achado = games.find((g) => [g.nome, ...(g.apelidos ?? [])].some((n) => norm(n).startsWith(busca)));
+  if (achado && achado.slug !== e.target.value) { e.target.value = achado.slug; e.target.dispatchEvent(new Event('change')); }
+});
 $('inverter').addEventListener('click', () => {
   [$('de').value, $('para').value] = [$('para').value, $('de').value];
   goToPair();
