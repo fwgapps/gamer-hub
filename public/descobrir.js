@@ -1,5 +1,5 @@
-import { parseNumber, validateInputs, padPercent, padLegend } from './convert.js';
-import { recomendar } from './recomendar.js';
+import { parseNumber, validateInputs } from './convert.js';
+import { recomendar, padMeiaVolta } from './recomendar.js';
 import { comboBusca } from './combo.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +28,7 @@ function mostrarErro(msg, campo) {
 function limparErro() {
   $('d-erro').hidden = true;
   $('d-erro').textContent = '';
-  for (const id of ['d-dpi', 'd-sens']) { $(id).removeAttribute('aria-invalid'); $(id).removeAttribute('aria-describedby'); }
+  for (const el of [$('d-dpi'), $('d-sens'), ...document.querySelectorAll('.passo input[type="radio"]')]) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
 }
 
 function irPara(n, focar = true) {
@@ -102,9 +102,12 @@ function resultado() {
   const c = r.comparacao;
   $('d-comparacao').textContent = !c ? '' : c.posicao === 'dentro' ? 'Sua sens atual está dentro da faixa'
     : `Você está ${c.percent}% ${c.posicao === 'mais-rapida' ? 'mais rápido(a)' : 'mais lento(a)'} que o centro da faixa`;
-  $('d-barra').style.width = `${padPercent(r.centroCm)}%`;
-  $('d-pad-legenda').textContent = padLegend(r.centroCm);
+  const mv = padMeiaVolta(r.centroCm, marcado('pad').value);
+  $('d-barra').style.width = `${mv.percent}%`;
+  $('d-pad-legenda').textContent = mv.legenda;
   const outro = defaults.to === j.slug ? defaults.from : defaults.to;
+  const dentro = r.sens.centro >= j.sensMin && r.sens.centro <= j.sensMax;
+  $('d-link').hidden = !dentro; // fora do intervalo do jogo, o conversor trocaria a sens por um exemplo
   $('d-link').href = `${defaults.base}${j.slug}-para-${outro}/?sens=${r.sens.centro}&dpi=${dpi}`;
   for (const p of passos) p.hidden = true;
   document.querySelector('.acoes').hidden = true;

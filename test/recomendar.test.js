@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recomendar } from '../src/recomendar.js';
+import { recomendar, padMeiaVolta } from '../src/recomendar.js';
 
 const VAL = { nome: 'Valorant', yaw: 0.07, sensMin: 0.01, sensMax: 10, decimais: 3 };
 const BASE = { jogo: VAL, dpi: 800, pad: 'grande', pegada: 'palm', movimento: 'ambos', estilo: 'equilibrado' };
@@ -50,4 +50,11 @@ test('entradas inválidas', () => {
   for (const o of [{ pad: 'xl' }, { estilo: 'x' }, { movimento: 'x' }, { pegada: 'x' }, { dpi: 0 }, { dpi: NaN }]) {
     assert.throws(() => recomendar({ ...BASE, ...o }), RangeError);
   }
+});
+
+test('padMeiaVolta usa meia volta contra a largura do pad', () => {
+  assert.deepEqual(padMeiaVolta(60.5, 'grande'), { percent: 67.2, legenda: 'Meia volta ocupa 30,3 cm do seu mousepad de 45 cm.' });
+  assert.equal(padMeiaVolta(49.8, 'pequeno').percent, 99.6);
+  assert.equal(padMeiaVolta(200, 'pequeno').percent, 100);
+  assert.doesNotMatch(padMeiaVolta(60.5, 'grande').legenda, /levantar/);
 });

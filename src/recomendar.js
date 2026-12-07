@@ -18,6 +18,16 @@ const round1 = (v) => round(v, 1);
 
 const invalido = (campo) => new RangeError(`${campo} inválido`);
 
+// Meia volta (180°) do mouse precisa caber no mousepad: é a mesma regra do teto da faixa.
+export function padMeiaVolta(centroCm, pad) {
+  const largura = LARGURA_PAD_CM[pad];
+  const meia = centroCm / 2;
+  return {
+    percent: Math.round(Math.min(100, meia / largura * 100) * 10) / 10,
+    legenda: `Meia volta ocupa ${String(round1(meia)).replace('.', ',')} cm do seu mousepad de ${largura} cm.`,
+  };
+}
+
 export function recomendar({ jogo, dpi, pad, pegada, movimento, estilo, sensAtual }) {
   if (!PADS.includes(pad)) throw invalido('pad');
   if (!PEGADAS.includes(pegada)) throw invalido('pegada');

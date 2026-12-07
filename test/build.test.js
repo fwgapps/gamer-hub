@@ -51,6 +51,16 @@ test('descobrir tem os 3 desenhos da pegada e os passos', () => {
   assert.ok(h.includes('id="page-defaults"'));
 });
 
+test('descobrir mostra o aviso fixo no resultado', () => {
+  assert.ok(read('sensibilidade/descobrir/index.html').includes('<p class="aviso-fixo">Ponto de partida recomendado, não uma regra. Teste no treino e ajuste aos poucos.</p>'));
+});
+
+test('descobrir não vem com opção marcada nem role spinbutton', () => {
+  const h = read('sensibilidade/descobrir/index.html');
+  assert.equal(/type="radio"[^>]*checked/.test(h), false);
+  assert.equal(h.includes('spinbutton'), false);
+});
+
 test('menu aponta para a página nova', () => {
   assert.ok(read('index.html').includes('href="/sensibilidade/descobrir/"'));
 });

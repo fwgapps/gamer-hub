@@ -159,6 +159,10 @@ try {
   assert.equal(await w.textContent('#d-faixa'), '33 a 50 cm');
   assert.equal(await w.textContent('#d-sens-centro'), '0,393');
   assert.match(await w.getAttribute('#d-link', 'href'), /\/valorant-para-cs2\/\?sens=0\.393&dpi=800$/);
+  assert.equal(await w.isVisible('#d-link'), true);
+  assert.match(await w.textContent('#d-resultado'), /Ponto de partida recomendado, não uma regra\. Teste no treino e ajuste aos poucos\./);
+  assert.match(await w.textContent('#d-pad-legenda'), /^Meia volta ocupa 20,\d cm do seu mousepad de 45 cm\.$/);
+  assert.doesNotMatch(await w.textContent('#d-resultado'), /levantar o mouse/);
   await semLixo();
 
   // erros no passo 2
@@ -176,16 +180,35 @@ try {
   // mousepad pequeno com movimento de braço e mira de precisão
   await percurso({ pad: 'pequeno', movimento: 'braco', estilo: 'precisao' });
   assert.match(await w.textContent('#d-avisos'), /limita a faixa a 50 cm/);
+  assert.match(await w.textContent('#d-pad-legenda'), /^Meia volta ocupa 24,9 cm do seu mousepad de 25 cm\.$/);
+  assert.doesNotMatch(await w.textContent('#d-resultado'), /levantar o mouse\.?\s*$|Passa de um mousepad/);
+  // médio + precisão + pulso e braço no Valorant/800: centro 55 cm, meia volta cabe no pad de 35 cm
+  await percurso({ pad: 'medio', movimento: 'ambos', estilo: 'precisao' });
+  assert.match(await w.textContent('#d-pad-legenda'), /^Meia volta ocupa 27,5 cm do seu mousepad de 35 cm\.$/);
+  assert.doesNotMatch(await w.textContent('#d-pad-legenda'), /Passa de/);
 
   // DPI extremo
   await percurso({ dpi: '32000' });
   assert.match(await w.textContent('#d-avisos'), /Ajuste o DPI/);
+  // 32000 DPI com centro de 60,5 cm: sens central 0,007, abaixo do mínimo do Valorant (0,01)
+  await percurso({ dpi: '32000', movimento: 'braco', estilo: 'precisao' });
+  assert.equal(await w.isHidden('#d-link'), true, 'sens fora do intervalo esconde o link do conversor');
   await semLixo();
 
   // Voltar guarda as respostas
   await w.goto(`${base}/sensibilidade/descobrir/`);
-  await proxima(); await proxima(); await proxima();
+  await proxima(); await proxima();
+  // nada marcado: erro, foco no primeiro rádio, passo não avança
+  await proxima();
+  assert.equal((await w.textContent('#d-erro')).trim(), 'Escolha uma opção para continuar.');
+  assert.match(await passo(), /Passo 3 de 6/);
+  assert.equal(await w.evaluate(() => document.activeElement.value), 'pequeno');
+  assert.equal(await w.getAttribute('input[name="pad"][value="pequeno"]', 'aria-invalid'), 'true');
+  await w.check('input[name="pad"][value="medio"]');
+  await proxima();
+  assert.equal(await w.getAttribute('input[name="pad"][value="pequeno"]', 'aria-invalid'), null);
   assert.match(await passo(), /Passo 4 de 6/);
+  assert.equal(await w.locator('#d-previa svg[data-pegada]:visible').count(), 0, 'sem escolha, sem desenho');
   await w.check('input[name="pegada"][value="claw"]');
   await w.click('#d-voltar');
   assert.match(await passo(), /Passo 3 de 6/);
@@ -207,10 +230,15 @@ try {
 
   // mouse: passar sobre uma pegada mostra o desenho dela
   await w.goto(`${base}/sensibilidade/descobrir/`);
-  await proxima(); await proxima(); await proxima();
+  await proxima(); await proxima();
+  await w.check('input[name="pad"][value="medio"]'); await proxima();
+  await w.check('input[name="pegada"][value="palm"]');
+  assert.equal(await w.isVisible('#d-previa svg[data-pegada="palm"]'), true);
   await w.hover('label.opcao:has(input[value="fingertip"])');
   assert.equal(await w.isVisible('#d-previa svg[data-pegada="fingertip"]'), true);
   assert.equal(await w.isVisible('#d-previa svg[data-pegada="palm"]'), false);
+  await w.mouse.move(0, 0); // sai do grupo: volta ao desenho marcado
+  assert.equal(await w.isVisible('#d-previa svg[data-pegada="palm"]'), true);
   assert.equal(await w.evaluate(() => localStorage.length), armazenados, 'o assistente não grava nada');
   await wctx.close();
 
@@ -221,7 +249,8 @@ try {
   t.on('pageerror', (e) => problems.push(String(e)));
   await t.goto(`${base}/sensibilidade/descobrir/`);
   await t.locator('#banner-consentimento button').first().tap({ timeout: 1000 }).catch(() => {});
-  for (let i = 0; i < 3; i++) await t.tap('#d-proxima');
+  for (let i = 0; i < 2; i++) await t.tap('#d-proxima');
+  await t.tap('label.opcao:has(input[value="medio"])'); await t.tap('#d-proxima');
   await t.tap('label.opcao:has(input[value="claw"])');
   assert.equal(await t.isVisible('#d-previa svg[data-pegada="claw"]'), true);
   assert.equal(await t.isVisible('#d-previa svg[data-pegada="palm"]'), false);
