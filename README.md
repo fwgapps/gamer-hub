@@ -1,6 +1,6 @@
 # Conversor de sensibilidade
 
-Site estático em PT-BR que converte a sensibilidade do mouse entre jogos (Valorant, CS2, Apex Legends, Overwatch 2), com uma página por par de jogos. Sem dependências em produção; Node 18+.
+Site estático em PT-BR que converte a sensibilidade do mouse entre jogos (Valorant, CS2, Apex Legends, Overwatch 2, Call of Duty, Rainbow Six Siege, TF2, Quake Champions, Destiny 2, CS 1.6, Left 4 Dead 2), com uma página por par de jogos. Sem dependências em produção; Node 18+.
 
 ## Rodar
 
