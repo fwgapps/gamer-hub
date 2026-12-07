@@ -1,16 +1,25 @@
 # Conversor de sensibilidade
 
-Site estático em PT-BR que converte a sensibilidade do mouse entre jogos (Valorant, CS2, Apex Legends, Overwatch 2, Call of Duty, Rainbow Six Siege, TF2, Quake Champions, Destiny 2, CS 1.6, Left 4 Dead 2), com uma página por par de jogos. Sem dependências em produção; Node 18+.
+Site estático em PT-BR que converte a sensibilidade do mouse entre jogos (Valorant, CS2, Apex Legends, Overwatch 2, Call of Duty, Rainbow Six Siege, TF2, Quake Champions, Destiny 2, CS 1.6, Left 4 Dead 2), com uma página por par de jogos. Inclui a página Descubra sua sens, que recomenda uma faixa de cm por volta com base em perguntas sobre mousepad, pegada e estilo de mira. Sem dependências em produção; Node 18+.
 
 ## Rodar
 
 ```
 npm test          # testes unitários e de build
 npm run build     # gera dist/
-node test/ui-smoke.mjs   # teste de interface (precisa de npm install e do Edge instalado)
+node test/ui-smoke.mjs   # teste de interface (precisa de npm install e do Edge instalado; com outro Chromium, use CHROMIUM_PATH=/caminho/do/chromium)
 ```
 
 `dist/` é servido por qualquer servidor estático.
+
+## Descubra sua sens
+
+Página `/sensibilidade/descobrir/` que faz seis perguntas e recomenda uma faixa de cm por volta de 360°, com a sensibilidade equivalente no jogo escolhido.
+
+- Regra de recomendação: `src/recomendar.js` (testada em `test/`).
+- Página: `templates/descobrir.html` e `public/descobrir.js`.
+- Fontes dos valores usados: `docs/fontes-sensibilidade.md`.
+- O teste de interface (`node test/ui-smoke.mjs`) usa o Edge; defina `CHROMIUM_PATH` para usar outro Chromium.
 
 ## Configuração (`site.config.json`)
 

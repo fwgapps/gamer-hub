@@ -1,4 +1,4 @@
-// Uso: npm run build && node test/ui-smoke.mjs
+// Uso: npm run build && node test/ui-smoke.mjs   (CHROMIUM_PATH=/caminho/do/chromium usa outro navegador em vez do Edge)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'msedge' });
 const ctx = await browser.newContext();
 const page = await ctx.newPage();
 const problems = [];
@@ -130,6 +130,103 @@ try {
   await page.fill('#sens', '0,7');
   await page.goto(`${base}/sensibilidade/valorant-para-cs2/`);
   assert.equal(await page.inputValue('#sens'), '0,7');
+
+  // Descubra sua sens
+  const wctx = await browser.newContext(); // origem limpa para medir o armazenamento
+  const w = await wctx.newPage();
+  w.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+  w.on('pageerror', (e) => problems.push(String(e)));
+  await w.goto(`${base}/sensibilidade/descobrir/`);
+  await w.locator('#banner-consentimento button').first().click({ timeout: 1000 }).catch(() => {}); // o banner, se houver, não atrapalha os cliques
+  const armazenados = await w.evaluate(() => localStorage.length);
+  const passo = () => w.textContent('#d-progresso');
+  const proxima = () => w.click('#d-proxima');
+  const jogo = async (nome) => { await w.click('#d-jogo-busca'); await w.click(`#d-jogo-lista [data-valor="${nome}"]`); };
+  const semLixo = async () => assert.doesNotMatch(await w.evaluate(() => document.body.innerText), /NaN|Infinity/);
+  // do passo 1 ao resultado com as escolhas dadas
+  const percurso = async ({ jogo: j = 'valorant', dpi = '800', pad = 'grande', pegada = 'palm', movimento = 'ambos', estilo = 'equilibrado' } = {}) => {
+    await w.goto(`${base}/sensibilidade/descobrir/`);
+    await jogo(j); await proxima();
+    await w.fill('#d-dpi', dpi); await proxima();
+    await w.check(`input[name="pad"][value="${pad}"]`); await proxima();
+    await w.check(`input[name="pegada"][value="${pegada}"]`); await proxima();
+    await w.check(`input[name="movimento"][value="${movimento}"]`); await proxima();
+    await w.check(`input[name="estilo"][value="${estilo}"]`); await proxima();
+    await w.waitForSelector('#d-resultado:not([hidden])');
+  };
+
+  await percurso();
+  assert.equal(await w.textContent('#d-faixa'), '33 a 50 cm');
+  assert.equal(await w.textContent('#d-sens-centro'), '0,393');
+  assert.match(await w.getAttribute('#d-link', 'href'), /\/valorant-para-cs2\/\?sens=0\.393&dpi=800$/);
+  await semLixo();
+
+  // erros no passo 2
+  await w.goto(`${base}/sensibilidade/descobrir/`);
+  await jogo('valorant'); await proxima();
+  await w.fill('#d-dpi', '0'); await proxima();
+  assert.ok((await w.textContent('#d-erro')).trim().length > 0, 'erro para DPI 0');
+  assert.match(await passo(), /Passo 2 de 6/);
+  await semLixo();
+  await w.fill('#d-dpi', '800'); await w.fill('#d-sens', '99'); await proxima();
+  assert.ok((await w.textContent('#d-erro')).trim().length > 0, 'erro para sens 99 no Valorant');
+  assert.match(await passo(), /Passo 2 de 6/);
+  await semLixo();
+
+  // mousepad pequeno com movimento de braço e mira de precisão
+  await percurso({ pad: 'pequeno', movimento: 'braco', estilo: 'precisao' });
+  assert.match(await w.textContent('#d-avisos'), /limita a faixa a 50 cm/);
+
+  // DPI extremo
+  await percurso({ dpi: '32000' });
+  assert.match(await w.textContent('#d-avisos'), /Ajuste o DPI/);
+  await semLixo();
+
+  // Voltar guarda as respostas
+  await w.goto(`${base}/sensibilidade/descobrir/`);
+  await proxima(); await proxima(); await proxima();
+  assert.match(await passo(), /Passo 4 de 6/);
+  await w.check('input[name="pegada"][value="claw"]');
+  await w.click('#d-voltar');
+  assert.match(await passo(), /Passo 3 de 6/);
+  await proxima();
+  assert.equal(await w.isChecked('input[name="pegada"][value="claw"]'), true);
+
+  // trocar o jogo revalida a sens atual contra o novo jogo
+  await w.goto(`${base}/sensibilidade/descobrir/`);
+  await jogo('overwatch-2'); await proxima();
+  await w.fill('#d-sens', '50'); // vale no Overwatch 2 (até 100)
+  await proxima();
+  assert.match(await passo(), /Passo 3 de 6/);
+  await w.click('#d-voltar'); await w.click('#d-voltar');
+  await jogo('valorant'); await proxima(); // no Valorant o máximo é 10
+  assert.equal(await w.inputValue('#d-sens'), '50');
+  await proxima();
+  assert.ok((await w.textContent('#d-erro')).trim().length > 0, 'erro para sens 50 no Valorant');
+  assert.match(await passo(), /Passo 2 de 6/);
+
+  // mouse: passar sobre uma pegada mostra o desenho dela
+  await w.goto(`${base}/sensibilidade/descobrir/`);
+  await proxima(); await proxima(); await proxima();
+  await w.hover('label.opcao:has(input[value="fingertip"])');
+  assert.equal(await w.isVisible('#d-previa svg[data-pegada="fingertip"]'), true);
+  assert.equal(await w.isVisible('#d-previa svg[data-pegada="palm"]'), false);
+  assert.equal(await w.evaluate(() => localStorage.length), armazenados, 'o assistente não grava nada');
+  await wctx.close();
+
+  // toque: tocar numa pegada mostra só o desenho dela
+  const tctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const t = await tctx.newPage();
+  t.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+  t.on('pageerror', (e) => problems.push(String(e)));
+  await t.goto(`${base}/sensibilidade/descobrir/`);
+  await t.locator('#banner-consentimento button').first().tap({ timeout: 1000 }).catch(() => {});
+  for (let i = 0; i < 3; i++) await t.tap('#d-proxima');
+  await t.tap('label.opcao:has(input[value="claw"])');
+  assert.equal(await t.isVisible('#d-previa svg[data-pegada="claw"]'), true);
+  assert.equal(await t.isVisible('#d-previa svg[data-pegada="palm"]'), false);
+  assert.equal(await t.isVisible('#d-previa svg[data-pegada="fingertip"]'), false);
+  await tctx.close();
 
   assert.deepEqual(problems, []);
   console.log('ui-smoke: ok');
