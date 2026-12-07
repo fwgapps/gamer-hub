@@ -9,13 +9,13 @@ import { convertSens } from '../src/convert.js';
 
 const games = loadGames('data/games.json');
 
-test('carrega 8 jogos', () => assert.equal(games.length, 8));
+test('carrega 11 jogos', () => assert.equal(games.length, 11));
 
 test('pares: n*(n-1), sem origem igual ao destino, slugs únicos', () => {
   const ps = pairs(games);
-  assert.equal(ps.length, 56);
+  assert.equal(ps.length, 110);
   assert.ok(ps.every((p) => p.from.slug !== p.to.slug));
-  assert.equal(new Set(ps.map((p) => pairSlug(p.from, p.to))).size, 56);
+  assert.equal(new Set(ps.map((p) => pairSlug(p.from, p.to))).size, 110);
 });
 
 test('pairSlug', () => {

@@ -14,8 +14,8 @@ const B = config.basePath;
 const pairDirs = readdirSync(join(out, 'sensibilidade')).filter((d) => d.includes('-para-'));
 const pp = (d) => `sensibilidade/${d}/index.html`;
 
-test('56 páginas de par e home', () => {
-  assert.equal(pairDirs.length, 56);
+test('110 páginas de par e home', () => {
+  assert.equal(pairDirs.length, 110);
   assert.ok(existsSync(join(out, 'index.html')));
   assert.ok(existsSync(join(out, pp('valorant-para-cs2'))));
 });
@@ -34,7 +34,7 @@ test('canonical, sitemap e robots', () => {
   for (const d of pairDirs) assert.ok(sm.includes(`<loc>${config.baseUrl}${B}/${d}/</loc>`));
   for (const d of ['sobre', 'privacidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
   assert.ok(sm.includes(`<loc>${config.baseUrl}/</loc>`));
-  assert.equal((sm.match(/<loc>/g) || []).length, 59);
+  assert.equal((sm.match(/<loc>/g) || []).length, 113);
   assert.ok(read('robots.txt').includes(`Sitemap: ${config.baseUrl}/sitemap.xml`));
 });
 

@@ -22,4 +22,7 @@ modelo, a regra do plano manda usar Overwatch 2.
 | Team Fortress 2 | 0,022 (motor Source) | recharge.com/blog, miniwebtool.com |
 | Quake Champions | 0,022 | recharge.com/blog, miniwebtool.com |
 
-Destiny 2 (0,0066) e Halo Infinite (0,022 ou 0,0125, fontes divergem) ficaram de fora: só uma fonte ou conflito.
+| Destiny 2 | 0,0066 | recharge.com/blog e a maioria dos conversores consultados (um listou outro valor) |
+| Counter-Strike 1.6, Left 4 Dead 2 | 0,022 | m_yaw padrão dos motores GoldSrc/Source |
+
+Ficaram de fora por fontes divergentes: Halo Infinite (0,022 ou 0,0125), Deadlock (0,044 ou 0,022), Marvel Rivals, The Finals, Rust, PUBG, Battlefield 2042 e Tarkov (também dependem de FOV/curvas).

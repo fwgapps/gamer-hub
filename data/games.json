@@ -6,5 +6,8 @@
   {"slug":"call-of-duty","nome":"Call of Duty","yaw":0.0066,"sensMin":0.01,"sensMax":100,"decimais":2,"sensExemplo":6,"nota":"Warzone, Modern Warfare e Black Ops usam o mesmo yaw do Overwatch 2, então a conversão entre eles é de 1 para 1."},
   {"slug":"rainbow-six-siege","nome":"Rainbow Six Siege","yaw":0.00573,"sensMin":1,"sensMax":100,"decimais":0,"sensExemplo":10,"nota":"O Siege tem sensibilidades separadas para mira normal e com luneta; a conversão vale para o multiplicador de mouse horizontal."},
   {"slug":"tf2","nome":"Team Fortress 2","yaw":0.022,"sensMin":0.01,"sensMax":10,"decimais":3,"sensExemplo":1.5,"nota":"O TF2 roda no motor Source e usa o mesmo yaw do CS2, por isso a conversão entre os dois é de 1 para 1."},
-  {"slug":"quake-champions","nome":"Quake Champions","yaw":0.022,"sensMin":0.01,"sensMax":10,"decimais":3,"sensExemplo":1.5,"nota":"O Quake Champions usa o yaw clássico de 0,022, igual ao do CS2 e da Apex Legends."}
+  {"slug":"quake-champions","nome":"Quake Champions","yaw":0.022,"sensMin":0.01,"sensMax":10,"decimais":3,"sensExemplo":1.5,"nota":"O Quake Champions usa o yaw clássico de 0,022, igual ao do CS2 e da Apex Legends."},
+  {"slug":"destiny-2","nome":"Destiny 2","yaw":0.0066,"sensMin":0.1,"sensMax":100,"decimais":2,"sensExemplo":5,"nota":"O Destiny 2 usa o mesmo yaw do Overwatch 2 e do Call of Duty; a velocidade de giro ao correr tem um limite que a sensibilidade não muda."},
+  {"slug":"cs-1-6","nome":"Counter-Strike 1.6","yaw":0.022,"sensMin":0.01,"sensMax":10,"decimais":3,"sensExemplo":2,"nota":"O CS 1.6 usa o m_yaw padrão de 0,022, o mesmo do CS2; a conversão entre eles é de 1 para 1."},
+  {"slug":"left-4-dead-2","nome":"Left 4 Dead 2","yaw":0.022,"sensMin":0.01,"sensMax":10,"decimais":3,"sensExemplo":2,"nota":"O Left 4 Dead 2 roda no motor Source com m_yaw padrão de 0,022, igual ao do CS2."}
 ]
