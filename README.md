@@ -25,7 +25,9 @@ Edite `data/games.json` (campos: slug, nome, yaw, sensMin, sensMax, decimais, se
 
 ## Publicar
 
-- **Cloudflare Pages:** comando de build `npm run build`, pasta de saída `dist`.
+- **Cloudflare Pages:** projeto `gamer-hub`, comando de build `npm run build`, pasta de saída `dist`. Config em `wrangler.jsonc` e `cloudflare/_headers` (copiado para `dist/_headers` no build).
+  - Manual: `npx wrangler login` e depois `npm run deploy`.
+  - Automático: `.github/workflows/deploy.yml` publica a cada push em `main`. Cadastre os secrets `CLOUDFLARE_API_TOKEN` (permissão *Cloudflare Pages: Edit*) e `CLOUDFLARE_ACCOUNT_ID` no repositório.
 - **nginx (Contabo):** copie `dist/` para o servidor e use:
 
 ```

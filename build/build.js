@@ -96,6 +96,7 @@ export async function build({ root, outDir }) {
   for (const [f, as] of [['convert.js', 'convert.js'], ['state.js', 'state.js'], ['consent.js', 'consent-logic.js']]) cpSync(join(root, 'src', f), join(assets, as));
   cpSync(join(root, 'shared/menu.js'), join(assets, 'fwg-menu.js'));
   if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), assets, { recursive: true });
+  if (existsSync(join(root, 'cloudflare/_headers'))) cpSync(join(root, 'cloudflare/_headers'), join(outDir, '_headers'));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await build({ root: '.', outDir: 'dist' });

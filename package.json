@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "node build/build.js && tailwindcss -i src/tailwind.css -o dist/assets/style.css --minify"
+    "build": "node build/build.js && tailwindcss -i src/tailwind.css -o dist/assets/style.css --minify",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=gamer-hub"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
     "playwright-core": "^1.65.2",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.0.0"
   }
 }
