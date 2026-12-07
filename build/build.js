@@ -15,6 +15,7 @@ export async function build({ root, outDir }) {
   const games = loadGames(join(root, 'data/games.json'));
   const layout = readFileSync(join(root, 'templates/layout.html'), 'utf8');
   const tool = readFileSync(join(root, 'templates/tool.html'), 'utf8');
+  const descobrir = readFileSync(join(root, 'templates/descobrir.html'), 'utf8');
   rmSync(outDir, { recursive: true, force: true });
   const B = (config.basePath ?? '').replace(/^\/+|\/+$/g, '');
   const under = (p) => [B, p].filter(Boolean).join('/');
@@ -91,6 +92,8 @@ export async function build({ root, outDir }) {
   write('', page('', `${config.siteName}: ferramentas para gamers`, 'Ferramentas gratuitas para jogadores, em português.',
     `<h1>${escapeHtml(config.siteName)}</h1><section class="textos"><h2>Conversor de sensibilidade entre jogos</h2><p><a href="${defHref}">Abrir o conversor</a></p><ul>${pairs(games).map((p) => `<li><a href="${href(pairSlug(p.from, p.to))}">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`));
   write('sobre', page('sobre', `Sobre o ${config.siteName}`, 'O que é este conversor e de onde vêm as fórmulas.', readFileSync(join(root, 'templates/sobre.html'), 'utf8')));
+  write(under('descobrir'), page(under('descobrir'), 'Descubra sua sensibilidade: ponto de partida recomendado', 'Responda 6 perguntas rápidas e receba uma faixa de cm por volta e a sensibilidade equivalente no seu jogo.',
+    fill(descobrir, { heading: 'Descubra sua sensibilidade', optionsJogo: options(defFrom.slug), gamesJson: safeJson(games), defaultsJson: safeJson({ from: defFrom.slug, to: defTo.slug, base: href('') }) })));
   write('privacidade', page('privacidade', `Política de privacidade do ${config.siteName}`, 'Como tratamos dados, cookies e anúncios.', readFileSync(join(root, 'templates/privacidade.html'), 'utf8')));
 
   writeFileSync(join(outDir, 'sitemap.xml'), renderSitemap(config.baseUrl, paths));
@@ -98,7 +101,7 @@ export async function build({ root, outDir }) {
 
   const assets = join(outDir, 'assets');
   mkdirSync(assets, { recursive: true });
-  for (const [f, as] of [['convert.js', 'convert.js'], ['state.js', 'state.js'], ['consent.js', 'consent-logic.js']]) cpSync(join(root, 'src', f), join(assets, as));
+  for (const [f, as] of [['convert.js', 'convert.js'], ['state.js', 'state.js'], ['consent.js', 'consent-logic.js'], ['recomendar.js', 'recomendar.js']]) cpSync(join(root, 'src', f), join(assets, as));
   cpSync(join(root, 'shared/menu.js'), join(assets, 'fwg-menu.js'));
   if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), assets, { recursive: true });
   if (existsSync(join(root, 'cloudflare/_headers'))) cpSync(join(root, 'cloudflare/_headers'), join(outDir, '_headers'));

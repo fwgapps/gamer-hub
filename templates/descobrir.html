@@ -1,0 +1,60 @@
+<h1>{{heading}}</h1>
+<section class="painel" id="descobrir">
+  <p id="d-progresso" class="rotulo" role="status">Passo 1 de 6</p>
+  <section class="passo" data-passo="1" aria-labelledby="d-t1">
+    <h2 id="d-t1">Qual jogo você quer ajustar?</h2>
+    <label>Jogo <select id="d-jogo" autocomplete="off">{{{optionsJogo}}}</select></label>
+  </section>
+  <section class="passo" data-passo="2" aria-labelledby="d-t2" hidden>
+    <h2 id="d-t2">Seu mouse hoje</h2>
+    <label>DPI do mouse <input id="d-dpi" role="spinbutton" inputmode="numeric" autocomplete="off" value="800"></label>
+    <div class="atalhos" role="group" aria-label="Valores comuns de DPI"><button type="button" data-dpi="400" aria-pressed="false">400</button><button type="button" data-dpi="800" aria-pressed="true">800</button><button type="button" data-dpi="1600" aria-pressed="false">1600</button><button type="button" data-dpi="3200" aria-pressed="false">3200</button></div>
+    <label>Sensibilidade atual no jogo (opcional) <input id="d-sens" role="spinbutton" inputmode="decimal" autocomplete="off"></label>
+  </section>
+  <section class="passo" data-passo="3" aria-labelledby="d-t3" hidden>
+    <h2 id="d-t3">Qual o tamanho do seu mousepad?</h2>
+    <fieldset><legend>Tamanho do mousepad</legend><label class="opcao"><input type="radio" name="pad" value="pequeno" checked> Pequeno (até ~30 cm)</label><label class="opcao"><input type="radio" name="pad" value="medio"> Médio (30 a 40 cm)</label><label class="opcao"><input type="radio" name="pad" value="grande"> Grande (40 cm ou mais)</label></fieldset>
+  </section>
+  <section class="passo" data-passo="4" aria-labelledby="d-t4" hidden>
+    <h2 id="d-t4">Como você segura o mouse?</h2>
+    <fieldset><legend>Pegada do mouse</legend><label class="opcao"><input type="radio" name="pegada" value="palm" checked> Palm grip: a mão inteira apoiada no mouse</label><label class="opcao"><input type="radio" name="pegada" value="claw"> Claw grip: dedos arqueados, palma só atrás</label><label class="opcao"><input type="radio" name="pegada" value="fingertip"> Fingertip grip: só as pontas dos dedos tocam</label></fieldset>
+    <div id="d-previa" class="previa">
+<svg data-pegada="palm" viewBox="0 0 160 120" role="img" aria-labelledby="t-palm"><title id="t-palm">Palm grip visto de cima: a palma e todos os dedos apoiados sobre o mouse</title><rect x="58" y="14" width="44" height="92" rx="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M58 52H102M80 14V52" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path d="M54 112C48 90 50 70 58 62L58 46C58 40 66 40 66 46L66 34C66 28 74 28 74 34L74 30C74 24 82 24 82 30L82 32C82 26 90 26 90 32L90 46L104 56C112 62 110 76 106 90L102 112Z" fill="var(--acento)" fill-opacity=".25" stroke="var(--acento)" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<svg data-pegada="claw" viewBox="0 0 160 120" role="img" aria-labelledby="t-claw"><title id="t-claw">Claw grip visto de cima: dedos arqueados como garra e só a base da palma toca o fim do mouse</title><rect x="58" y="14" width="44" height="92" rx="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M58 52H102M80 14V52" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path d="M56 112C50 100 52 90 60 86L100 86C108 90 110 100 104 112Z" fill="var(--acento)" fill-opacity=".25" stroke="var(--acento)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M62 86C58 70 60 56 64 44M74 86C72 66 74 50 76 34M86 86C86 66 88 50 90 36M98 86C100 70 98 56 96 46" fill="none" stroke="var(--acento)" stroke-width="5" stroke-linecap="round"/>
+<g fill="currentColor"><circle cx="64" cy="42" r="3"/><circle cx="76" cy="32" r="3"/><circle cx="90" cy="34" r="3"/><circle cx="96" cy="44" r="3"/></g></svg>
+<svg data-pegada="fingertip" viewBox="0 0 160 120" role="img" aria-labelledby="t-fingertip"><title id="t-fingertip">Fingertip grip visto de cima: só as pontas dos dedos tocam o mouse e a palma fica levantada</title><rect x="58" y="14" width="44" height="92" rx="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M58 52H102M80 14V52" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path d="M56 114C50 104 52 96 60 92L100 92C108 96 110 104 104 114Z" fill="none" stroke="var(--acento)" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M64 92L66 40M76 92L78 28M88 92L90 30M98 92L96 40" fill="none" stroke="var(--acento)" stroke-width="4" stroke-linecap="round" stroke-opacity=".5"/>
+<g fill="var(--acento)"><circle cx="66" cy="36" r="4.5"/><circle cx="78" cy="24" r="4.5"/><circle cx="90" cy="26" r="4.5"/><circle cx="96" cy="36" r="4.5"/></g></svg>
+</div>
+  </section>
+  <section class="passo" data-passo="5" aria-labelledby="d-t5" hidden>
+    <h2 id="d-t5">De onde vem o movimento?</h2>
+    <fieldset><legend>Movimento do mouse</legend><label class="opcao"><input type="radio" name="movimento" value="pulso" checked> Mais pelo pulso</label><label class="opcao"><input type="radio" name="movimento" value="ambos"> Pulso e braço</label><label class="opcao"><input type="radio" name="movimento" value="braco"> Mais pelo braço</label></fieldset>
+  </section>
+  <section class="passo" data-passo="6" aria-labelledby="d-t6" hidden>
+    <h2 id="d-t6">Qual o seu estilo de mira?</h2>
+    <fieldset><legend>Estilo de mira</legend><label class="opcao"><input type="radio" name="estilo" value="precisao" checked> Precisão: mira lenta, duelos</label><label class="opcao"><input type="radio" name="estilo" value="equilibrado"> Equilibrado</label><label class="opcao"><input type="radio" name="estilo" value="agressivo"> Agressivo e rápido</label></fieldset>
+  </section>
+  <p id="d-erro" class="erro" role="alert" hidden></p>
+  <div class="acoes"><button type="button" id="d-voltar" hidden>Voltar</button><button type="button" id="d-proxima" class="principal">Próxima</button></div>
+  <section id="d-resultado" class="resultado" aria-labelledby="d-tr" hidden>
+    <h2 id="d-tr">Seu ponto de partida</h2>
+    <span class="rotulo">Faixa recomendada (cm por volta de 360°)</span>
+    <span id="d-faixa" class="numero"></span>
+    <p>Ponto de partida: <b id="d-centro"></b> cm por volta</p>
+    <p>Sensibilidade no jogo: <b id="d-sens-centro"></b> (mais lenta: <span id="d-sens-lenta"></span> · mais rápida: <span id="d-sens-rapida"></span>)</p>
+    <p id="d-comparacao"></p>
+    <ul id="d-avisos"></ul>
+    <div class="pad" aria-hidden="true"><div class="trilho"><div id="d-barra"><span class="mouse"></span></div></div></div>
+    <span id="d-pad-legenda" class="rotulo"></span>
+    <a id="d-link" class="principal" href="#">Abrir no conversor</a>
+    <button type="button" id="d-refazer">Refazer</button>
+  </section>
+</section>
+<script type="module" src="/assets/descobrir.js"></script>
+<script type="application/json" id="games-data">{{{gamesJson}}}</script>
+<script type="application/json" id="page-defaults">{{{defaultsJson}}}</script>

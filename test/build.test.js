@@ -21,7 +21,7 @@ test('110 páginas de par e home', () => {
 });
 
 test('títulos e descrições únicos', () => {
-  const pages = [...pairDirs.map(pp), 'index.html', 'sobre/index.html', 'privacidade/index.html'];
+  const pages = [...pairDirs.map(pp), 'index.html', 'sobre/index.html', 'privacidade/index.html', 'sensibilidade/descobrir/index.html'];
   const titles = pages.map((p) => read(p).match(/<title>(.*?)<\/title>/)[1]);
   const descs = pages.map((p) => read(p).match(/<meta name="description" content="(.*?)"/)[1]);
   assert.equal(new Set(titles).size, pages.length);
@@ -34,8 +34,25 @@ test('canonical, sitemap e robots', () => {
   for (const d of pairDirs) assert.ok(sm.includes(`<loc>${config.baseUrl}${B}/${d}/</loc>`));
   for (const d of ['sobre', 'privacidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
   assert.ok(sm.includes(`<loc>${config.baseUrl}/</loc>`));
-  assert.equal((sm.match(/<loc>/g) || []).length, 113);
+  assert.equal((sm.match(/<loc>/g) || []).length, 114);
   assert.ok(read('robots.txt').includes(`Sitemap: ${config.baseUrl}/sitemap.xml`));
+});
+
+test('página descobrir existe, tem canonical e entra no sitemap', () => {
+  assert.ok(read('sensibilidade/descobrir/index.html').includes(`<link rel="canonical" href="${config.baseUrl}${B}/descobrir/">`));
+  assert.ok(read('sitemap.xml').includes(`<loc>${config.baseUrl}${B}/descobrir/</loc>`));
+});
+
+test('descobrir tem os 3 desenhos da pegada e os passos', () => {
+  const h = read('sensibilidade/descobrir/index.html');
+  for (const g of ['palm', 'claw', 'fingertip']) assert.ok(h.includes(`data-pegada="${g}"`));
+  assert.equal((h.match(/data-passo=/g) || []).length, 6);
+  assert.ok(h.includes('id="games-data"'));
+  assert.ok(h.includes('id="page-defaults"'));
+});
+
+test('menu aponta para a página nova', () => {
+  assert.ok(read('index.html').includes('href="/sensibilidade/descobrir/"'));
 });
 
 test('páginas de par embutem games-data', () => {
