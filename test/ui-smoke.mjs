@@ -106,7 +106,9 @@ try {
   assert.equal(await page.inputValue('#para'), 'valorant');
   assert.equal(await page.isVisible('#para-lista'), false);
   await page.click('#para-busca');
-  assert.equal(await page.locator('#para-lista [data-valor]').count(), 4);
+  assert.equal(await page.locator('#para-lista [data-valor]').count(), 11);
+  await page.fill('#para-busca', 'csgo'); // apelido
+  assert.deepEqual(await page.locator('#para-lista li').allTextContents(), ['Counter Strike 2']);
   await page.fill('#para-busca', 'APE');
   assert.deepEqual(await page.locator('#para-lista li').allTextContents(), ['Apex Legends']);
   await page.press('#para-busca', 'Enter');
