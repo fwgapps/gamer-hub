@@ -1,5 +1,6 @@
 import { parseNumber, convertSens, cmPer360, inchesPer360, sensFromCm, padPercent, padLegend, validateInputs } from './convert.js';
 import { parseState, serializeState } from './state.js';
+import { comboBusca } from './combo.js';
 
 const $ = (id) => document.getElementById(id);
 const games = JSON.parse($('games-data').textContent);
@@ -21,6 +22,7 @@ function initialState() {
 const s0 = initialState();
 $('de').value = s0.from;
 $('para').value = s0.to;
+for (const id of ['de', 'para']) comboBusca($(id), Object.fromEntries(games.map((g) => [g.slug, g.apelidos ?? []])));
 $('sens').value = String(s0.sens).replace('.', ',');
 $('dpi').value = String(s0.dpi);
 
@@ -132,26 +134,9 @@ for (const id in passos) $(id).addEventListener('keydown', (e) => {
 $('cm').addEventListener('blur', render);
 for (const b of document.querySelectorAll('[data-dpi]')) b.addEventListener('click', () => { $('dpi').value = b.dataset.dpi; render(); });
 for (const id of ['de', 'para']) $(id).addEventListener('change', goToPair);
-// digitar no seletor de jogo acha pelo nome ou por apelido (ex.: "CS2" abre "Counter Strike 2")
-const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-let busca = '', limparBusca = 0;
-for (const id of ['de', 'para']) $(id).addEventListener('keydown', (e) => {
-  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || !norm(e.key)) return;
-  e.preventDefault();
-  clearTimeout(limparBusca);
-  busca += norm(e.key);
-  limparBusca = setTimeout(() => { busca = ''; }, 1000);
-  const achado = games.find((g) => [g.nome, ...(g.apelidos ?? [])].some((n) => norm(n).startsWith(busca)));
-  if (achado && achado.slug !== e.target.value) { e.target.value = achado.slug; e.target.dispatchEvent(new Event('change')); }
-});
 $('inverter').addEventListener('click', () => {
   [$('de').value, $('para').value] = [$('para').value, $('de').value];
   goToPair();
 });
 $('copiar').addEventListener('click', () => copy(last));
-$('link').addEventListener('click', () => {
-  const sens = parseNumber($('sens').value), dpi = parseNumber($('dpi').value);
-  const ok = Number.isFinite(sens) && Number.isFinite(dpi);
-  copy(ok ? location.origin + location.pathname + serializeState({ from: $('de').value, to: $('para').value, sens, dpi }) : '');
-});
 render();
