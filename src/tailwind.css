@@ -45,11 +45,13 @@ html:has(.materia[data-jogo="rayman"]) header.sobre-capa nav a:not(:hover) { col
 html:has(.materia[data-jogo="rayman"]) header.sobre-capa { position: static; }
 html:has(.materia[data-jogo="rayman"]) header.sobre-capa :is(a[href="/"], nav, button) { position: relative; z-index: 50; }
 html:has(.materia[data-jogo="rayman"]) header a[href="/"] * { transition: filter .3s, color .3s, background-color .3s, border-color .3s; }
-html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"] { mix-blend-mode: overlay; }
-html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:is(:hover, :focus-visible) { mix-blend-mode: normal; }
-html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"] .group > :first-child { display: none; }
-html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"] .group > :last-child { background: none; border-color: rgb(255 255 255 / .75); backdrop-filter: none; }
-html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"] p { background: none; color: #fff; animation: none; }
-html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"] > .w-1 { background: #fff; }
-html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"] img { filter: brightness(0) invert(1); }
+/* com o mouse ou o foco, a marca acende nas cores originais */
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:not(:hover, :focus-visible) { mix-blend-mode: overlay; }
+html:has(.materia[data-jogo="rayman"]) header a[href="/"] { transition: filter .3s; }
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:is(:hover, :focus-visible) { filter: drop-shadow(0 0 8px rgb(229 37 42 / .4)); }
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:not(:hover, :focus-visible) .group > :first-child { display: none; }
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:not(:hover, :focus-visible) .group > :last-child { background: none; border-color: rgb(255 255 255 / .75); backdrop-filter: none; }
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:not(:hover, :focus-visible) p { background: none; color: #fff; animation: none; }
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:not(:hover, :focus-visible) > .w-1 { background: #fff; }
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"]:not(:hover, :focus-visible) img { filter: brightness(0) invert(1); }
 @media (min-width: 768px) { html:has(.materia[data-jogo="rayman"]) header.sobre-capa a[href="/"] { scale: 1.15; transform-origin: left center; } }
