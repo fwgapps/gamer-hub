@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, existsSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../build/build.js';
+import { loadNoticias, parseNoticia, listaNoticias } from '../build/noticias.js';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'b-'));
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
@@ -34,7 +35,7 @@ test('canonical, sitemap e robots', () => {
   for (const d of pairDirs) assert.ok(sm.includes(`<loc>${config.baseUrl}${B}/${d}/</loc>`));
   for (const d of ['sobre', 'privacidade']) assert.ok(sm.includes(`<loc>${config.baseUrl}/${d}/</loc>`));
   assert.ok(sm.includes(`<loc>${config.baseUrl}/</loc>`));
-  assert.equal((sm.match(/<loc>/g) || []).length, 113);
+  assert.equal((sm.match(/<loc>/g) || []).length, 113 + loadNoticias('.').length);
   assert.ok(read('robots.txt').includes(`Sitemap: ${config.baseUrl}/sitemap.xml`));
 });
 
@@ -94,4 +95,46 @@ test('/sensibilidade/ redireciona para CS2 → Valorant e fica fora do sitemap',
   assert.ok(html.includes(`<link rel="canonical" href="${config.baseUrl}/sensibilidade/cs2-para-valorant/">`));
   assert.ok(html.includes('noindex'));
   assert.ok(!read('sitemap.xml').includes(`${config.baseUrl}/sensibilidade/</loc>`));
+});
+
+test('home é um portal: notícias, ferramentas e o que vem depois', () => {
+  const html = read('index.html');
+  for (const s of ['hub gamer da FWG', 'id="noticias"', 'id="ferramentas"', 'Periféricos', 'Pro players']) assert.ok(html.includes(s), s);
+  assert.ok(html.includes('class="botao" href="/sensibilidade/cs2-para-valorant/"'));
+  assert.ok(!html.includes('id="games-data"'));
+});
+
+test('notícias aprovadas ganham página, banner e lugar na home', () => {
+  const todas = loadNoticias('.');
+  assert.ok(todas.length);
+  for (const n of todas.slice(0, 5)) {
+    assert.ok(read(`noticias/${n.slug}/index.html`).includes('Fontes'));
+    assert.ok(read('index.html').includes(`href="/noticias/${n.slug}/"`));
+    assert.ok(existsSync(join(out, n.banner.slice(1))), n.slug);
+  }
+});
+
+test('notícia: rascunho não conta, HTML é escapado e lista vazia reserva o espaço', () => {
+  const n = parseNoticia(['---', 'titulo: "<img>"', 'resumo: "r"', 'data: 2026-12-01', 'status: rascunho', '---', '', 'Texto.'].join(String.fromCharCode(13, 10)), '2026-12-01-x.md');
+  assert.equal(n.status, 'rascunho');
+  assert.equal(n.slug, 'x');
+  assert.ok(listaNoticias([n]).includes('&lt;img&gt;'));
+  assert.ok(listaNoticias([]).includes('A redação está chegando'));
+});
+
+test('notícias de teste: só com a opção, destaques no topo e o resto na lista', async () => {
+  assert.ok(!read('index.html').includes('teste-1'));
+  const o = tmp();
+  await build({ root: '.', outDir: o, teste: 20 });
+  const html = readFileSync(join(o, 'index.html'), 'utf8');
+  const [topo, resto] = html.split('<ul class="feed">');
+  assert.equal((resto.match(/<li>/g) || []).length >= 6, true);
+  const lotes = readdirSync(join(o, 'assets/feed'));
+  const lista = resto + lotes.map((f) => readFileSync(join(o, 'assets/feed', f), 'utf8')).join('');
+  assert.equal((resto.split('</ul>')[0].match(/<li>/g) || []).length, 6);
+  assert.ok(resto.includes(`data-lotes="${lotes.length + 1}"`));
+  assert.equal((topo.match(/href="[/]noticias[/]/g) || []).length, 5);
+  assert.equal((lista.match(/href="[/]noticias[/]/g) || []).length, loadNoticias('.').length + 20 - 5);
+  assert.ok(lista.includes('id="fim-feed"'));
+  for (const n of loadNoticias('.').slice(0, 5)) assert.ok(!lista.includes(n.banner) && !lista.includes(`noticias/${n.slug}/`), n.slug);
 });

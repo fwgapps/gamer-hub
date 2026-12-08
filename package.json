@@ -1,4 +1,4 @@
-{
+  {
   "name": "conversor-sensibilidade",
   "version": "0.1.0",
   "private": true,
@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "node build/build.js && tailwindcss -i src/tailwind.css -o dist/assets/style.css --minify",
+    "build:teste": "node build/build.js --teste && tailwindcss -i src/tailwind.css -o dist/assets/style.css --minify",
     "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {

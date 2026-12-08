@@ -1,5 +1,5 @@
 {
-  "siteName": "Gamer Hub",
+  "siteName": "FWG Gamer",
   "basePath": "/sensibilidade",
   "defaultPair": {
     "from": "cs2",
@@ -13,8 +13,8 @@
   "analyticsScript": "",
   "nav": [
     {
-      "href": "/sensibilidade/",
-      "label": "Conversor"
+      "href": "/#ferramentas",
+      "label": "Ferramentas"
     },
     {
       "href": "/sobre/",
@@ -25,9 +25,9 @@
       "label": "Privacidade"
     }
   ],
-  "about": "Ferramentas gratuitas para jogadores, feitas pelo FWG Apps Studio. Os valores são estimados a partir do yaw de cada jogo.",
+  "about": "Notícias, ferramentas e setups para quem joga, pelo FWG Apps Studio. Os valores do conversor são estimados a partir do yaw de cada jogo.",
   "cta": {
-    "href": "/sensibilidade/",
-    "label": "Abrir o conversor"
+    "href": "/#ferramentas",
+    "label": "Ver ferramentas"
   }
 }
