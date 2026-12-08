@@ -3,6 +3,20 @@ export const ordenar = (itens, gosto) => [...itens].sort((a, b) =>
   b.dataset.rel - a.dataset.rel || (gosto[b.dataset.jogo] ?? 0) - (gosto[a.dataset.jogo] ?? 0));
 
 if (globalThis.document) {
+  // trailer: só no clique o player do YouTube entra na página, na versão sem cookies
+  for (const a of document.querySelectorAll('.trailer a')) {
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const player = Object.assign(document.createElement('iframe'), {
+        src: `https://www.youtube-nocookie.com/embed/${a.dataset.video}?autoplay=1`,
+        title: a.dataset.titulo,
+        allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+      });
+      a.replaceWith(player);
+      player.focus();
+    });
+  }
   let gosto = {};
   try {
     gosto = JSON.parse(localStorage.getItem('fwg-gosto')) ?? {};

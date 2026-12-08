@@ -11,6 +11,7 @@ fontes:
   - https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/seasons/vitalsignal
   - https://twistedvoxel.com/rainbow-six-siege-operation-vital-signal-patch-notes/
   - https://siege.gg/news/rainbow-six-sieges-new-season-operation-vital-signal-to-be-released-on-december-1
+  - https://www.youtube.com/watch?v=VdN8BtHEyi4
 duvidas: "A data da colaboração com DOOM vem só do siege.gg."
 credito: "Ubisoft"
 status: aprovado
@@ -18,9 +19,13 @@ status: aprovado
 
 A Operation Vital Signal, quarta e última temporada do ano 11 de Rainbow Six Siege, está no ar desde 1º de dezembro.
 
+::trailer VdN8BtHEyi4 | Cinemática do novo Doc, canal oficial de Rainbow Six | rainbow-six-vital-signal-3.jpg
+
 ## O novo Doc
 
 A pistola de estímulo sai de cena. No lugar entra o E-Heal Monitor: quem joga ao lado do Doc recebe um adesivo, que ele ativa à distância para curar ao longo do tempo ou reanimar. Só um fica ativo por vez, e enquanto estiver em um aliado o Doc também pode usar o recurso em si mesmo.
+
+::imagem rainbow-six-vital-signal-2.jpg | O novo equipamento do Doc
 
 ## Duas filas ranqueadas
 

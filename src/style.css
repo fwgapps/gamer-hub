@@ -97,12 +97,23 @@ main:has(.materia) { max-width:960px; }
 .etiqueta a:hover { text-decoration:underline; }
 .materia .abertura { margin-block:0 16px; color:var(--sec); font-size:1.25rem; line-height:1.5; }
 .materia figure { margin-block:24px 32px; }
+.materia > figure:first-child { margin-top:8px; }
 .materia figure img { display:block; width:100%; height:auto; border-radius:16px; }
 .materia figcaption { margin-top:8px; }
 /* placar: o número grande em cima e a legenda embaixo, lado a lado */
 .placar { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:24px; margin-block:40px 48px; padding:0; list-style:none; }
 .placar b { display:block; margin-bottom:8px; color:var(--color-setor-1); font-size:2rem; line-height:1.1; }
 .placar span { display:block; line-height:1.45; }
+.trailer a { position:relative; display:block; min-height:56px; }
+.trailer span { position:absolute; left:16px; bottom:16px; padding:12px 20px; border-radius:12px; background:var(--texto); color:var(--fundo); font-weight:700; }
+.trailer a:hover span { background:var(--acento); color:var(--texto); }
+/* sem capa: só o botão, sem caixa vazia em volta; o player entra no lugar dele no clique */
+.trailer a:not(:has(img)) { display:inline-block; min-height:0; }
+.trailer a:not(:has(img)) span { position:static; display:block; }
+@media (min-width:980px) { .corpo .trailer:not(:has(img, iframe)) { margin-inline:0; } }
+.trailer iframe { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:16px; }
+/* no computador, imagens e trailer do texto saem da coluna e ficam na largura da imagem do topo */
+@media (min-width:980px) { .corpo figure { margin-inline:-120px; } }
 .corpo ul { padding-left:1.25em; }
 .corpo li + li { margin-top:8px; }
 .materia li::marker { color:var(--acento); }

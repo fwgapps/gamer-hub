@@ -9,6 +9,7 @@ placar:
   - Dezenas | de horas de conteúdo novo, segundo a Funcom
 fontes:
   - https://pr.funcom.com/Dune-Awakenings-free-Blood-and-Ice-expansion-is-out-now
+  - https://www.youtube.com/watch?v=8oPHZnrqGko
 duvidas: "O comunicado não informa preços da loja nem percentuais e prazos dos descontos."
 credito: "Funcom"
 status: aprovado
@@ -16,9 +17,13 @@ status: aprovado
 
 A Funcom lançou em 1º de dezembro a Blood and Ice, expansão gratuita de Dune: Awakening. A empresa a descreve como a maior atualização do jogo desde o lançamento, em 2025.
 
+::trailer 8oPHZnrqGko | Trailer de lançamento, canal oficial da Funcom | dune-awakening-blood-and-ice-2.jpg
+
 ## O norte gelado
 
 A principal novidade é o Polar Sink, um mapa inteiro no norte congelado de Arrakis, onde fica a maior fonte de água do planeta. Há novos biomas, cadeias de contratos e tecnologias. O frio muda a lógica de sobrevivência: será preciso adaptar o equipamento, e o calor passa a ser um aliado.
+
+::imagem dune-awakening-blood-and-ice-3.jpg | Um veículo diante dos paredões de gelo
 
 ## O que mais chega
 

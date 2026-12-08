@@ -180,3 +180,13 @@ test('leia também: mesmo jogo primeiro, depois o gosto do leitor, e o empate ma
   const itens = [item('a', ''), item('b', 'cs2'), item('c', 'dota'), item('d', 'x', 1), item('e', 'dota')];
   assert.deepEqual(ordenar(itens, { dota: 3, cs2: 1 }).map((i) => i.id), ['d', 'c', 'e', 'b', 'a']);
 });
+
+test('matéria: imagem e trailer no texto; o YouTube não carrega sem clique e as imagens existem', () => {
+  const html = paginaNoticia({ ...parseNoticia(md([], ['a', '::imagem x-2.jpg | <b>', '::trailer abcdefghijk | T', '::imagem ../x.jpg | não', '::trailer ABCDEFGHIJK | U | c-2.jpg']), 'm.md'), banner: '/b.jpg' });
+  for (const s of ['src="/assets/noticias/x-2.jpg"', 'alt="&lt;b&gt;"', 'data-video="abcdefghijk"', '<p>::imagem ../x.jpg', 'src="/assets/noticias/c-2.jpg"']) assert.ok(html.includes(s), s);
+  assert.ok(!html.includes('<iframe'));
+  assert.equal(html.split('src="/b.jpg"').length, 2); // a imagem do topo não se repete na capa do vídeo
+  for (const n of loadNoticias('.')) {
+    for (const [, f] of n.paragrafos.join('\n').matchAll(/^::(?:imagem |trailer .*\| *(?=[\w-]+\.jpg))([\w-]+\.jpg)/gm)) assert.ok(existsSync(join('public/noticias', f)), f);
+  }
+});

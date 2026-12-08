@@ -88,15 +88,26 @@ export function noticiasDeTeste(quantas) {
   }));
 }
 
-// Só "## " e "- " viram marcação, mesmo sem linha em branco em volta; o resto é parágrafo.
-const corpo = (blocos) => (blocos.join('\n\n').match(/^## .*$|^- .*(?:\n- .*)*|^(?!## |- ).*\S.*(?:\n(?!## |- ).*\S.*)*/gm) ?? [])
+// "::imagem arquivo.jpg | legenda" (arquivo em public/noticias) e "::trailer idDoYouTube | título | capa.jpg" (capa opcional).
+// O trailer nasce como link (com a capa, se houver): o YouTube só é carregado no clique (public/leia.js).
+function midia(linha) {
+  const img = linha.match(/^::imagem ([\w-]+\.jpg) *\| *(.+)$/);
+  if (img) return `<figure><img src="/assets/noticias/${img[1]}" alt="${escapeHtml(img[2])}" width="1920" height="1080" loading="lazy"><figcaption class="meta">${escapeHtml(img[2])}</figcaption></figure>`;
+  const video = linha.match(/^::trailer ([\w-]{11}) *\| *([^|]+?) *(?:\| *([\w-]+\.jpg))?$/);
+    if (video) return `<figure class="trailer"><a href="https://www.youtube.com/watch?v=${video[1]}" data-video="${video[1]}" data-titulo="${escapeHtml(video[2])}" target="_blank" rel="noopener">${video[3] ? `<img src="/assets/noticias/${video[3]}" alt="" width="1920" height="1080" loading="lazy">` : ''}<span>▶ Assistir ao vídeo</span></a><figcaption class="meta">${escapeHtml(video[2])} · YouTube</figcaption></figure>`;
+  return `<p>${escapeHtml(linha)}</p>`;
+}
+
+// Só "## ", "- " e "::" viram marcação, mesmo sem linha em branco em volta; o resto é parágrafo.
+const corpo = (blocos) => (blocos.join('\n\n').match(/^## .*$|^::.*$|^- .*(?:\n- .*)*|^(?!## |- |::).*\S.*(?:\n(?!## |- |::).*\S.*)*/gm) ?? [])
   .map((b) => {
+    if (b.startsWith('::')) return midia(b.trimEnd());
     if (b.startsWith('## ')) return `<h2>${escapeHtml(b.slice(3))}</h2>`;
     if (b.startsWith('- ')) return `<ul>${b.split('\n').map((l) => `<li>${escapeHtml(l.slice(2))}</li>`).join('')}</ul>`;
     return `<p>${escapeHtml(b)}</p>`;
   }).join('\n');
 
-const minutos = (blocos) => Math.max(1, Math.round((blocos.join('\n').replace(/^(## |- )/gm, '').match(/\S+/g)?.length ?? 0) / 200));
+const minutos = (blocos) => Math.max(1, Math.round((blocos.join('\n').replace(/^::.*$/gm, '').replace(/^(## |- )/gm, '').match(/\S+/g)?.length ?? 0) / 200));
 
 export const slugJogo = (jogo) => jogo.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -122,11 +133,11 @@ function leiaTambem(n, noticias) {
 }
 
 export const paginaNoticia = (n, noticias = []) => `<article class="textos materia" data-jogo="${temJogo(n) ? slugJogo(n.jogo) : ''}">
+${n.banner ? `<figure>${img(n)}${n.credito ? `<figcaption class="meta">Imagem: ${escapeHtml(n.credito)}</figcaption>` : ''}</figure>` : ''}
 ${temJogo(n) ? `<p class="etiqueta"><a href="/jogos/${slugJogo(n.jogo)}/">${escapeHtml(n.jogo)}</a></p>` : ''}
 <h1>${escapeHtml(n.titulo)}</h1>
 <p class="abertura">${escapeHtml(n.resumo)}</p>
 <p class="meta">${dataHtml(n)} · ${minutos(n.paragrafos)} min de leitura</p>
-${n.banner ? `<figure>${img(n)}${n.credito ? `<figcaption class="meta">Imagem: ${escapeHtml(n.credito)}</figcaption>` : ''}</figure>` : ''}
 ${n.placar.length ? `<ul class="placar" aria-label="Números da notícia">${n.placar.map((p) => `<li><b>${escapeHtml(p.valor)}</b> <span>${escapeHtml(p.legenda)}</span></li>`).join('')}</ul>` : ''}
 <div class="corpo">
 ${corpo(n.paragrafos)}

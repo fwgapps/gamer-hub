@@ -73,7 +73,14 @@ Estrutura do texto:
 - No texto, os itens da lista ficam juntos, um por linha e sem recuo. No
   cabeçalho (`placar`, `fontes`), cada item é uma linha com dois espaços antes do
   `-`, como no modelo.
-- Nada de Markdown além de `## ` e `- `: o resto aparece como texto cru.
+- Enriqueça o texto quando houver material oficial, cada um numa linha só:
+  - `::trailer idDoYouTube | título | capa.jpg`: a capa é opcional (uma captura
+    ou arte do vídeo); sem ela aparece só o botão. Só vídeo do canal do próprio estúdio
+    (confira o canal, muitos reenvios se dizem "official").
+  - `::imagem arquivo.jpg | legenda`: captura ou arte oficial, salva em
+    `public/noticias/<slug>-2.jpg`, `-3.jpg`… A legenda diz o que se vê. Vale a
+    mesma regra de aprovação antes de baixar.
+- Fora `## `, `- ` e `::`, nada de Markdown: o resto aparece como texto cru.
 
 ## 3. Pedir aprovação
 

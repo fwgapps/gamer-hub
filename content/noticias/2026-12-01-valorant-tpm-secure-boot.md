@@ -9,6 +9,7 @@ placar:
   - 2027 | a regra deve chegar a outros elos
 fontes:
   - https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-13-11/
+  - https://www.youtube.com/watch?v=CiLw_aQeWO0
 duvidas: "A página não diz quais elos entram depois e diverge entre 'início de 2027' e 'ao longo de 2027'."
 credito: "Riot Games"
 status: aprovado
@@ -29,5 +30,7 @@ A mesma atualização reforça o fuzil Warden, que a Riot considera menos flexí
 - Cadência: de 6,5 para 7 tiros por segundo
 - Penetração em paredes: de média para alta
 - Preço: continua 2.900 créditos
+
+::trailer CiLw_aQeWO0 | A Warden na atualização 13.11, canal oficial do VALORANT
 
 O restante da atualização traz correções, várias delas para as habilidades da agente Hush.
