@@ -5,7 +5,7 @@ import { loadGames, getGame } from '../src/games.js';
 import { pairs, pairSlug } from '../src/pairs.js';
 import { pairContent } from '../src/content.js';
 import { convertSens, cmPer360, inchesPer360, padPercent, padLegend } from '../src/convert.js';
-import { loadNoticias, listaNoticias, feedNoticias, lotesFeed, noticiasDeTeste, paginaNoticia, DESTAQUES } from './noticias.js';
+import { loadNoticias, listaNoticias, feedNoticias, lotesFeed, noticiasDeTeste, paginaNoticia, porJogo, paginaJogo, DESTAQUES } from './noticias.js';
 import { escapeHtml, fill, renderPage, renderSitemap, renderRobots } from './render.js';
 
 // "<" escapado para o JSON não fechar o <script> nem virar HTML
@@ -93,7 +93,13 @@ export async function build({ root, outDir, teste = 0 }) {
   const noticias = [...reais, ...noticiasDeTeste(teste)];
   write('', page('', `${config.siteName}: notícias, ferramentas e setups`, 'O hub gamer da FWG, em português: notícias, ferramentas e setups para quem joga.',
     fill(readFileSync(join(root, 'templates/home.html'), 'utf8'), { conversor: defHref, noticias: listaNoticias(noticias.slice(0, DESTAQUES)), mais: feedNoticias(noticias.slice(DESTAQUES)) })));
-  for (const n of noticias) write(`noticias/${n.slug}`, page(`noticias/${n.slug}`, n.titulo, n.resumo, paginaNoticia(n)));
+  for (const n of noticias) write(`noticias/${n.slug}`, page(`noticias/${n.slug}`, n.titulo, n.resumo, paginaNoticia(n, noticias)));
+  // poucas notícias por jogo ainda: noindex e fora do sitemap, para não virar conteúdo fino
+  for (const [slug, lista] of porJogo(noticias)) {
+    const dir = join(outDir, 'jogos', slug);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'index.html'), renderPage({ layout, config, path: `/jogos/${slug}/`, title: `Notícias de ${lista[0].jogo}`, description: `As notícias de ${lista[0].jogo} no ${config.siteName}.`, extraHead: '<meta name="robots" content="noindex">', bodyHtml: paginaJogo(lista) }));
+  }
   write('sobre', page('sobre', `Sobre o ${config.siteName}`, 'O que é este conversor e de onde vêm as fórmulas.', readFileSync(join(root, 'templates/sobre.html'), 'utf8')));
   write('privacidade', page('privacidade', `Política de privacidade do ${config.siteName}`, 'Como tratamos dados, cookies e anúncios.', readFileSync(join(root, 'templates/privacidade.html'), 'utf8')));
 

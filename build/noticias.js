@@ -2,11 +2,15 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { escapeHtml } from './render.js';
 
-// Lê o formato escrito pela skill noticias-games: cabeçalho "chave: valor", lista de fontes e parágrafos.
+// Lê o formato escrito pela skill noticias-games: cabeçalho "chave: valor", listas (fontes, placar) e blocos de texto.
 export function parseNoticia(texto, arquivo) {
   const m = texto.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(`${arquivo}: falta o cabeçalho entre ---`);
   const campo = (k) => m[1].match(new RegExp(`^${k}: *(.*)$`, 'm'))?.[1].replace(/\s+#.*$/, '').replace(/^"(.*)"$/, '$1') ?? '';
+  // itens "  - x" logo abaixo da própria chave, para item do placar não virar fonte nem o contrário;
+  // linha em branco ou "#" no meio não encerra a lista, senão uma fonte sumiria sem aviso
+  const lista = (k) => m[1].match(new RegExp(`^${k}:.*\n((?:(?: +- .*|[ \t]*(?:#.*)?)(?:\n|$))*)`, 'm'))?.[1]
+    .match(/(?<=^ +- ).*$/gm)?.map((v) => v.trim().replace(/^"(.*)"$/, '$1')) ?? [];
   const n = {
     slug: arquivo.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, ''),
     titulo: campo('titulo'),
@@ -15,7 +19,12 @@ export function parseNoticia(texto, arquivo) {
     jogo: campo('jogo'),
     status: campo('status'),
     credito: campo('credito'),
-    fontes: [...m[1].matchAll(/^ +- (https?:\/\/\S+)$/gm)].map((f) => f[1]),
+    fontes: lista('fontes').filter((f) => /^https?:\/\/\S+$/.test(f)),
+    placar: lista('placar').map((item) => {
+      const [valor, legenda] = item.split('|').map((v) => v.trim());
+      if (!valor || !legenda) throw new Error(`${arquivo}: item do placar sem "valor | legenda": ${item}`);
+      return { valor, legenda };
+    }),
     paragrafos: m[2].trim().split(/\n{2,}/),
   };
   for (const k of ['titulo', 'resumo', 'data']) if (!n[k]) throw new Error(`${arquivo}: falta ${k}`);
@@ -34,7 +43,9 @@ export function loadNoticias(root) {
 }
 
 const dataBr = (d) => d.split('-').reverse().join('/');
-const meta = (n) => `<p class="meta">${n.jogo && n.jogo !== 'geral' ? `${escapeHtml(n.jogo)} · ` : ''}<time datetime="${escapeHtml(n.data)}">${escapeHtml(dataBr(n.data))}</time></p>`;
+const temJogo = (n) => Boolean(n.jogo) && n.jogo !== 'geral';
+const dataHtml = (n) => `<time datetime="${escapeHtml(n.data)}">${escapeHtml(dataBr(n.data))}</time>`;
+const meta = (n) => `<p class="meta">${temJogo(n) ? `${escapeHtml(n.jogo)} · ` : ''}${dataHtml(n)}</p>`;
 const img = (n, extra = '') => (n.banner ? `<img src="${n.banner}" alt="" width="920" height="430"${extra}>` : '');
 
 export function listaNoticias(noticias) {
@@ -46,9 +57,9 @@ export function listaNoticias(noticias) {
 export const DESTAQUES = 5;
 
 const LOTE = 6;
-const itemFeed = (n) => `<li><a href="/noticias/${n.slug}/">${img(n, ' loading="lazy"')}<div><h3>${escapeHtml(n.titulo)}</h3><p>${escapeHtml(n.resumo)}</p>${meta(n)}</div></a></li>`;
+const itemFeed = (n, attrs = '') => `<li${attrs}><a href="/noticias/${n.slug}/">${img(n, ' loading="lazy"')}<div><h3>${escapeHtml(n.titulo)}</h3><p>${escapeHtml(n.resumo)}</p>${meta(n)}</div></a></li>`;
 
-export const lotesFeed = (noticias) => Array.from({ length: Math.ceil(noticias.length / LOTE) }, (_, i) => noticias.slice(i * LOTE, (i + 1) * LOTE).map(itemFeed).join(''));
+export const lotesFeed = (noticias) => Array.from({ length: Math.ceil(noticias.length / LOTE) }, (_, i) => noticias.slice(i * LOTE, (i + 1) * LOTE).map((n) => itemFeed(n)).join(''));
 
 export function feedNoticias(noticias) {
   const lotes = lotesFeed(noticias);
@@ -72,17 +83,58 @@ export function noticiasDeTeste(quantas) {
     credito: '',
     banner: '/assets/teste.svg', // imagem própria: repetir as das reais parece notícia duplicada
     fontes: [],
+    placar: [],
     paragrafos: ['Esta é uma notícia de teste, sem informação real.'],
   }));
 }
 
-export const paginaNoticia = (n) => `<article class="textos materia">
+// Só "## " e "- " viram marcação, mesmo sem linha em branco em volta; o resto é parágrafo.
+const corpo = (blocos) => (blocos.join('\n\n').match(/^## .*$|^- .*(?:\n- .*)*|^(?!## |- ).*\S.*(?:\n(?!## |- ).*\S.*)*/gm) ?? [])
+  .map((b) => {
+    if (b.startsWith('## ')) return `<h2>${escapeHtml(b.slice(3))}</h2>`;
+    if (b.startsWith('- ')) return `<ul>${b.split('\n').map((l) => `<li>${escapeHtml(l.slice(2))}</li>`).join('')}</ul>`;
+    return `<p>${escapeHtml(b)}</p>`;
+  }).join('\n');
+
+const minutos = (blocos) => Math.max(1, Math.round((blocos.join('\n').replace(/^(## |- )/gm, '').match(/\S+/g)?.length ?? 0) / 200));
+
+export const slugJogo = (jogo) => jogo.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Uma entrada por jogo (as "geral" ficam de fora), mantendo a ordem das notícias.
+export const porJogo = (noticias) => noticias.filter(temJogo).reduce((m, n) => m.set(slugJogo(n.jogo), [...(m.get(slugJogo(n.jogo)) ?? []), n]), new Map());
+
+export const paginaJogo = (noticias) => `<div class="inicio">
+<h1>Notícias de ${escapeHtml(noticias[0].jogo)}</h1>
+<h2 class="sr-only">Lista de notícias</h2>
+${listaNoticias(noticias)}
+</div>`;
+
+// Mostra 3: as do mesmo jogo e depois as mais novas. As demais vão ocultas para public/leia.js reordenar pelo gosto do leitor.
+// shortcut: só 12 candidatas por página; com muitas notícias, o jogo preferido pode ficar de fora.
+function leiaTambem(n, noticias) {
+  const mesmo = (o) => Number(temJogo(n) && o.jogo === n.jogo);
+  const outras = noticias.filter((o) => o.slug !== n.slug).sort((a, b) => mesmo(b) - mesmo(a)).slice(0, 12);
+  if (!outras.length) return '';
+  return `<section class="leia">
+<h2>Leia também</h2>
+<ul class="relacionadas">${outras.map((o, i) => itemFeed(o, ` data-jogo="${temJogo(o) ? slugJogo(o.jogo) : ''}" data-rel="${mesmo(o)}"${i < 3 ? '' : ' hidden'}`)).join('')}</ul>
+</section>`;
+}
+
+export const paginaNoticia = (n, noticias = []) => `<article class="textos materia" data-jogo="${temJogo(n) ? slugJogo(n.jogo) : ''}">
+${temJogo(n) ? `<p class="etiqueta"><a href="/jogos/${slugJogo(n.jogo)}/">${escapeHtml(n.jogo)}</a></p>` : ''}
 <h1>${escapeHtml(n.titulo)}</h1>
-${meta(n)}
-${img(n)}
-${n.banner && n.credito ? `<p class="meta">Imagem: ${escapeHtml(n.credito)}</p>` : ''}
-${n.paragrafos.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n')}
+<p class="abertura">${escapeHtml(n.resumo)}</p>
+<p class="meta">${dataHtml(n)} · ${minutos(n.paragrafos)} min de leitura</p>
+${n.banner ? `<figure>${img(n)}${n.credito ? `<figcaption class="meta">Imagem: ${escapeHtml(n.credito)}</figcaption>` : ''}</figure>` : ''}
+${n.placar.length ? `<ul class="placar" aria-label="Números da notícia">${n.placar.map((p) => `<li><b>${escapeHtml(p.valor)}</b> <span>${escapeHtml(p.legenda)}</span></li>`).join('')}</ul>` : ''}
+<div class="corpo">
+${corpo(n.paragrafos)}
+</div>
+<section class="fontes">
 <h2>Fontes</h2>
 <ul>${n.fontes.map((f) => `<li><a href="${escapeHtml(f)}" rel="noopener" target="_blank">${escapeHtml(new URL(f).hostname.replace(/^www\./, ''))}</a></li>`).join('')}</ul>
-<p><a href="/#noticias">Mais notícias</a></p>
-</article>`;
+</section>
+${leiaTambem(n, noticias)}
+</article>
+<script type="module" src="/assets/leia.js"></script>`;

@@ -4,7 +4,8 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, existsSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../build/build.js';
-import { loadNoticias, parseNoticia, listaNoticias } from '../build/noticias.js';
+import { loadNoticias, parseNoticia, listaNoticias, paginaNoticia } from '../build/noticias.js';
+import { ordenar } from '../public/leia.js';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'b-'));
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
@@ -137,4 +138,45 @@ test('notícias de teste: só com a opção, destaques no topo e o resto na list
   assert.equal((lista.match(/href="[/]noticias[/]/g) || []).length, loadNoticias('.').length + 20 - 5);
   assert.ok(lista.includes('id="fim-feed"'));
   for (const n of loadNoticias('.').slice(0, 5)) assert.ok(!lista.includes(n.banner) && !lista.includes(`noticias/${n.slug}/`), n.slug);
+});
+
+const md = (cabecalho, corpo) => ['---', 'titulo: "t"', 'resumo: "r"', 'data: 2026-12-01', ...cabecalho, '---', '', ...corpo].join('\r\n');
+
+test('matéria: placar, subtítulo e lista, tudo escapado', () => {
+  const n = parseNoticia(md(['placar:', '  - https://valor | <b>', '  - <u>1 | dois', 'fontes:', '  - https://fonte.com/a'],
+    ['Abre.', '## <i>Sub', '- um', '- <u>']), '2026-12-01-x.md');
+  assert.deepEqual(n.placar, [{ valor: 'https://valor', legenda: '<b>' }, { valor: '<u>1', legenda: 'dois' }]);
+  assert.throws(() => parseNoticia(md(['placar:', '  - sem legenda'], ['x']), 'w.md'), /placar/);
+  assert.deepEqual(n.fontes, ['https://fonte.com/a']);
+  const html = paginaNoticia(n);
+  for (const s of ['class="placar"', '&lt;b&gt;', '&lt;u&gt;1', '<h2>&lt;i&gt;Sub</h2>', '<li>um</li><li>&lt;u&gt;</li>', '1 min de leitura']) assert.ok(html.includes(s), s);
+  assert.ok(!html.includes('Leia também'));
+  assert.deepEqual(parseNoticia(md(['fontes:', '  - https://a.com', '', '# nota', '  - https://b.com'], ['x']), 'z.md').fontes, ['https://a.com', 'https://b.com']);
+  assert.ok(!paginaNoticia(parseNoticia(md([], ['Só texto.']), '2026-12-01-y.md')).includes('class="placar"'));
+});
+
+test('matéria: leia também traz 3, mesmo jogo primeiro e "geral" não conta', () => {
+  const n = (slug, jogo) => ({ ...parseNoticia(md([`jogo: ${jogo}`], ['x']), `2026-12-01-${slug}.md`), banner: '' });
+  const links = (atual, todas) => [...paginaNoticia(atual, todas).split('Leia também')[1].matchAll(/<li(?![^>]* hidden)[^>]*><a href="\/noticias\/(\w+)\//g)].map((m) => m[1]);
+  const a = n('a', 'CS2');
+  assert.deepEqual(links(a, [a, n('b', 'geral'), n('c', 'Dota'), n('d', 'CS2'), n('e', 'Dota')]), ['d', 'b', 'c']);
+  const g = n('g', 'geral');
+  assert.deepEqual(links(g, [g, n('c', 'Dota'), n('h', 'geral')]), ['c', 'h']);
+});
+
+test('jogo: etiqueta leva à página só dele, fora do sitemap', () => {
+  const n = loadNoticias('.').find((x) => x.jogo === 'Valorant');
+  const materia = read(`noticias/${n.slug}/index.html`);
+  assert.ok(materia.includes('href="/jogos/valorant/"'));
+  assert.ok(!materia.includes('>Mais notícias</a>'));
+  const pagina = read('jogos/valorant/index.html');
+  assert.ok(pagina.includes('noindex') && pagina.includes(`href="/noticias/${n.slug}/"`));
+  for (const o of loadNoticias('.').filter((x) => x.jogo !== 'Valorant')) assert.ok(!pagina.includes(`noticias/${o.slug}/`), o.slug);
+  assert.ok(!read('sitemap.xml').includes('/jogos/'));
+});
+
+test('leia também: mesmo jogo primeiro, depois o gosto do leitor, e o empate mantém a ordem', () => {
+  const item = (id, jogo, rel = 0) => ({ id, dataset: { jogo, rel: String(rel) } });
+  const itens = [item('a', ''), item('b', 'cs2'), item('c', 'dota'), item('d', 'x', 1), item('e', 'dota')];
+  assert.deepEqual(ordenar(itens, { dota: 3, cs2: 1 }).map((i) => i.id), ['d', 'c', 'e', 'b', 'a']);
 });
