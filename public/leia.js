@@ -3,6 +3,11 @@ export const ordenar = (itens, gosto) => [...itens].sort((a, b) =>
   b.dataset.rel - a.dataset.rel || (gosto[b.dataset.jogo] ?? 0) - (gosto[a.dataset.jogo] ?? 0));
 
 if (globalThis.document) {
+  // no alto da página o cabeçalho fica sobre a capa (o visual está em src/tailwind.css); sem script, é a barra de sempre
+  const cabecalho = document.querySelector('header.fwg');
+  const sobreCapa = () => cabecalho?.classList.toggle('sobre-capa', scrollY < 8);
+  addEventListener('scroll', sobreCapa, { passive: true });
+  sobreCapa();
   // trailer: só no clique o player do YouTube entra na página, na versão sem cookies
   for (const a of document.querySelectorAll('.trailer a')) {
     a.addEventListener('click', (e) => {

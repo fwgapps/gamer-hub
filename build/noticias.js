@@ -223,7 +223,7 @@ function leiaTambem(n, noticias) {
 }
 
 export const paginaNoticia = (n, noticias = []) => `<article class="textos materia" data-jogo="${temJogo(n) ? slugJogo(n.jogo) : ''}">
-${n.banner ? `<figure>${img(n)}${n.credito ? `<figcaption class="meta">Imagem: ${escapeHtml(n.credito)}</figcaption>` : ''}</figure>` : ''}
+${n.banner ? `<figure class="topo" style="--capa:url('${n.banner}')">${img(n)}${n.credito ? `<figcaption class="meta">Imagem: ${escapeHtml(n.credito)}</figcaption>` : ''}</figure>` : ''}
 ${temJogo(n) ? `<p class="etiqueta"><a href="/jogos/${slugJogo(n.jogo)}/">${escapeHtml(n.jogo)}</a></p>` : ''}
 <h1>${escapeHtml(n.titulo)}</h1>
 <p class="abertura">${escapeHtml(n.resumo)}</p>
