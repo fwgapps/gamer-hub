@@ -7,6 +7,9 @@ placar:
   - 4 pessoas | no multiplayer local | pessoas
   - R$ 199,99 | edição padrão na Steam, com o Origins incluído | preco
   - 4 fases | musicais inéditas | musica
+steamdeck: verificado    # relatório da Valve, consultado em 2026-12-08
+steamos: compativel
+macos: sem-versao
 requisitos:
   - Sistema | Windows 10 (64 bits) | Windows 11 (64 bits)
   - Processador | Core i3-8100 ou Ryzen 3 3100 | Core i5-8400 ou Ryzen 5 3600

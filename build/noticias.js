@@ -29,10 +29,14 @@ export function parseNoticia(texto, arquivo) {
     placar: colunas('placar', ['valor', 'legenda', 'icone'], 2),
     requisitos: colunas('requisitos', ['item', 'minimo', 'recomendado']),
     lojas: colunas('lojas', ['plataforma', 'loja', 'url']),
+    steamdeck: campo('steamdeck'),
+    steamos: campo('steamos'),
+    macos: campo('macos'),
     paragrafos: m[2].trim().split(/\n{2,}/),
   };
   for (const p of n.placar) if (p.icone && !ICONES[p.icone]) throw new Error(`${arquivo}: ícone do placar desconhecido: ${p.icone}`);
   for (const l of n.lojas) if (!/^https:\/\/\S+$/.test(l.url)) throw new Error(`${arquivo}: loja sem link https: ${l.url}`);
+  for (const [k, valores] of Object.entries(SISTEMAS)) if (n[k] && !valores[n[k]]) throw new Error(`${arquivo}: ${k} deve ser ${Object.keys(valores).join(' ou ')}`);
   for (const k of ['titulo', 'resumo', 'data']) if (!n[k]) throw new Error(`${arquivo}: falta ${k}`);
   return n;
 }
@@ -96,6 +100,14 @@ export function noticiasDeTeste(quantas) {
   }));
 }
 
+// Outros sistemas além do Windows: só aparece o que a notícia informa.
+const SISTEMAS = {
+  steamdeck: { verificado: 'Verificado pela Valve', jogavel: 'Jogável, com ressalvas', 'sem-suporte': 'Sem suporte' },
+  steamos: { compativel: 'Compatível, segundo a Valve', 'sem-suporte': 'Sem suporte' },
+  macos: { 'sem-versao': 'Sem versão' },
+};
+const NOMES_SISTEMAS = { steamdeck: 'Steam Deck', steamos: 'Linux (SteamOS)', macos: 'macOS' };
+
 const ICONES = {
   pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.2-6 6.5-6s5.7 2 6.5 6M16 5a3.5 3.5 0 010 6.5M18 14c2 .8 3.2 2.8 3.5 6"/>',
   preco: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
@@ -120,10 +132,16 @@ const inline = (texto, itens, proximoId) => escapeHtml(texto)
   .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
   .replace(/\{([^{}]+)\}/g, (tudo, nome) => (PLATAFORMAS[nome] ? plataforma(nome, itens, proximoId()) : tudo));
 
-const requisitos = (linhas) => (linhas.length ? `<section class="requisitos">
+const outrosSistemas = (n) => {
+  const itens = Object.keys(SISTEMAS).filter((k) => n[k]);
+  return itens.length ? `<dl class="sistemas">${itens.map((k) => `<div><dt>${NOMES_SISTEMAS[k]}</dt><dd>${SISTEMAS[k][n[k]]}</dd></div>`).join('')}</dl>` : '';
+};
+
+const requisitos = ({ requisitos: linhas, ...n }) => (linhas.length ? `<section class="requisitos" data-steamdeck="${n.steamdeck ?? ''}" data-steamos="${n.steamos ?? ''}" data-macos="${n.macos ?? ''}">
 <h2>Requisitos no PC</h2>
 <div><table><thead><tr><td></td><th scope="col">Mínimos</th><th scope="col">Recomendados</th></tr></thead>
 <tbody>${linhas.map((r) => `<tr><th scope="row">${escapeHtml(r.item)}</th><td>${escapeHtml(r.minimo)}</td><td>${escapeHtml(r.recomendado)}</td></tr>`).join('')}</tbody></table></div>
+${outrosSistemas(n)}
 <p class="veredito" role="status"></p>
 <button type="button" class="meu-pc principal" hidden>Meu PC roda?</button>
 <p class="meta">A comparação é uma estimativa, com pontuações do <a href="https://technical.city" target="_blank" rel="noopener">Technical.city</a>.</p>
@@ -205,7 +223,7 @@ ${n.placar.length ? `<ul class="placar" aria-label="Números da notícia">${n.pl
 <div class="corpo">
 ${corpo(n.paragrafos, n.lojas)}
 </div>
-${requisitos(n.requisitos)}
+${requisitos(n)}
 ${lojas(n.lojas)}
 <section class="fontes">
 <h2>Fontes</h2>

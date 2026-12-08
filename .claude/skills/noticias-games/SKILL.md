@@ -98,6 +98,9 @@ Público principal: Brasil.
 - Jogo para PC: não termine falando de DRM; ponha os requisitos no cabeçalho.
 - Lojas: só páginas oficiais conferidas. Nomes que têm logo: Steam, Epic Games,
   Ubisoft Store, Microsoft Store, PlayStation Store, Xbox, Nintendo eShop.
+- Jogo de PC: informe `steamdeck` (`verificado`, `jogavel`, `sem-suporte`) e `steamos`
+  (`compativel`, `sem-suporte`) conforme o relatório da Valve, e `macos: sem-versao`
+  quando a loja não listar Mac. Sem fonte, não preencha.
 - Nos requisitos use os itens `Sistema`, `Processador`, `Placa de vídeo`, `Memória` e
   `Armazenamento` (o "Meu PC roda?" depende deles). Peça citada que não estiver em
   `public/hardware.json` deve ser acrescentada conforme `docs/fontes-hardware.md`.

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { build } from '../build/build.js';
 import { loadNoticias, parseNoticia, listaNoticias, paginaNoticia } from '../build/noticias.js';
 import { ordenar } from '../public/leia.js';
-import { pecasCitadas, avaliar, placaDetectada } from '../public/pc.js';
+import { pecasCitadas, avaliar, placaDetectada, resumo } from '../public/pc.js';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'b-'));
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
@@ -187,6 +187,15 @@ test('meu PC roda: acha as peças citadas, compara e detecta a placa', () => {
   assert.equal(placaDetectada('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU Direct3D11)', hw.placas), 'GeForce RTX 3060 (notebook)');
   assert.equal(placaDetectada('ANGLE (Intel, Intel(R) Arc(TM) A750 Graphics Direct3D11)', hw.placas), 'Arc A750');
   assert.equal(placaDetectada('Apple GPU', hw.placas), '');
+  const suporte = { steamdeck: rayman.steamdeck, macos: rayman.macos };
+  assert.equal(resumo({ so: 'mac' }, {}, suporte).nivel, 'ruim');
+  assert.equal(resumo({ so: 'mac' }, {}, {}).nivel, null);
+  assert.equal(resumo({ so: 'deck' }, {}, suporte).nivel, 'bom');
+  const linux = avaliar({ ...forte, so: 'linux' }, linhas, hw);
+  assert.ok(!('Sistema' in linux));
+  assert.match(resumo({ so: 'linux' }, linux, suporte).texto, /recomendados.*Proton/);
+  assert.ok(paginaNoticia(rayman).includes('<dt>Steam Deck</dt><dd>Verificado pela Valve</dd>'));
+  assert.throws(() => parseNoticia(md(['macos: talvez'], ['x']), 'k.md'), /macos/);
 });
 
 test('matéria: leia também traz 3, mesmo jogo primeiro e "geral" não conta', () => {
