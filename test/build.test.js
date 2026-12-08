@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { build } from '../build/build.js';
 import { loadNoticias, parseNoticia, listaNoticias, paginaNoticia } from '../build/noticias.js';
 import { ordenar } from '../public/leia.js';
+import { pecasCitadas, avaliar, placaDetectada } from '../public/pc.js';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'b-'));
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
@@ -162,10 +163,30 @@ test('matéria: ícones, plataformas, links no texto, requisitos e lojas', () =>
     ['{PC} e {Xbox Series X|S} e {Outra} com [Rayman](https://pt.wikipedia.org/wiki/Rayman_(jogo)) e [mau](javascript:alert(1)).']), 'k.md');
   assert.deepEqual(n.lojas[2], { plataforma: 'Xbox Series X|S', loja: 'Xbox', url: 'https://c.com' });
   const html = paginaNoticia(n);
-  for (const s of ['<svg', '<span class="plataforma pc">PC</span>', 'class="plataforma xbox">Xbox Series X|S<', '{Outra}',
-    'href="https://pt.wikipedia.org/wiki/Rayman_(jogo)"', '[mau](javascript:alert(1))', '&lt;16&gt; GB', '<summary>PC ▾</summary>', 'class="loja xbox"><a href="https://c.com"']) assert.ok(html.includes(s), s);
+  for (const s of ['<svg', 'class="plataforma pc" popovertarget="lojas-1">PC ▾</button>', 'id="lojas-1" popover><a href="https://a.com/x"', '<a class="plataforma xbox" href="https://c.com"', 'Xbox Series X|S ↗</a>', '{Outra}',
+    'href="https://pt.wikipedia.org/wiki/Rayman_(jogo)"', '[mau](javascript:alert(1))', '&lt;16&gt; GB', 'class="meu-pc principal" hidden', 'aria-label="Steam (PC)"', 'src="/assets/lojas/xbox.svg"', '>Epic</a>']) assert.ok(html.includes(s), s);
   assert.throws(() => parseNoticia(md(['placar:', '  - 1 | a | nada'], ['x']), 'k.md'), /ícone/);
   assert.throws(() => parseNoticia(md(['lojas:', '  - PC | Steam | javascript:x'], ['x']), 'k.md'), /https/);
+});
+
+test('meu PC roda: acha as peças citadas, compara e detecta a placa', () => {
+  const hw = JSON.parse(readFileSync('public/hardware.json', 'utf8'));
+  const citadas = (t, l) => pecasCitadas(t, l).map((p) => p.nome).sort();
+  assert.deepEqual(citadas('RTX 2060 Super, RX 5700 ou Arc A750', hw.placas), ['Arc A750', 'GeForce RTX 2060 Super', 'Radeon RX 5700']);
+  assert.deepEqual(citadas('Core i3-8100 ou Ryzen 3 3100', hw.processadores), ['Core i3-8100', 'Ryzen 3 3100']);
+  const rayman = loadNoticias('.').find((n) => n.slug === 'rayman-legends-retold');
+  const linhas = Object.fromEntries(rayman.requisitos.map((r) => [r.item, [r.minimo, r.recomendado]]));
+  for (const [min, rec] of [linhas.Processador, linhas['Placa de vídeo']]) assert.ok(min && rec);
+  const forte = { cpu: 'Ryzen 7 7800X3D', gpu: 'GeForce RTX 4070', ram: '32', so: '11', ssd: 'sim', livre: '100' };
+  assert.deepEqual([...new Set(Object.values(avaliar(forte, linhas, hw)))], ['bom']);
+  const fraco = avaliar({ cpu: 'Core i3-8100', gpu: 'GeForce GTX 1050', ram: '8', so: '10', ssd: 'nao', livre: '100' }, linhas, hw);
+  assert.deepEqual([fraco.Processador, fraco['Placa de vídeo'], fraco['Memória'], fraco.Sistema, fraco.Armazenamento], ['minimo', 'ruim', 'minimo', 'minimo', 'ruim']);
+  assert.equal(avaliar({}, linhas, hw).Processador, null);
+  assert.equal(placaDetectada('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x2503) Direct3D11)', hw.placas), 'GeForce RTX 3060');
+  assert.equal(placaDetectada('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti Direct3D11)', hw.placas), 'GeForce RTX 3060 Ti');
+  assert.equal(placaDetectada('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU Direct3D11)', hw.placas), 'GeForce RTX 3060 (notebook)');
+  assert.equal(placaDetectada('ANGLE (Intel, Intel(R) Arc(TM) A750 Graphics Direct3D11)', hw.placas), 'Arc A750');
+  assert.equal(placaDetectada('Apple GPU', hw.placas), '');
 });
 
 test('matéria: leia também traz 3, mesmo jogo primeiro e "geral" não conta', () => {

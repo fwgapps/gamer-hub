@@ -107,19 +107,34 @@ main:has(.materia) { max-width:960px; }
 .placar svg { display:block; width:28px; height:28px; margin-bottom:8px; fill:none; stroke:var(--color-setor-1); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 /* cor de cada plataforma, nas etiquetas do texto e nos botões de loja */
 .pc { --cor:#D6D9E0; } .ps { --cor:#7FB2FF; } .xbox { --cor:#6BD87F; } .switch { --cor:#FF8585; }
-.plataforma { display:inline-block; padding:0 8px; border:1px solid; border-radius:8px; color:var(--cor); font-size:.85em; font-weight:700; line-height:1.6; white-space:nowrap; }
+.plataforma { padding:0; border:0; border-radius:4px; background:none; color:var(--cor); font:inherit; font-weight:700; text-decoration:none; white-space:nowrap; }
+a.plataforma:hover, button.plataforma:hover { text-decoration:underline; }
+.menu-lojas { padding:4px; border:1px solid #3A3B45; border-radius:12px; background:var(--s2); color:var(--texto); font-size:1rem; }
+.menu-lojas a { display:block; padding:10px 16px; border-radius:8px; text-decoration:none; }
+.menu-lojas a:hover { background:var(--s1); }
 .textos.materia > :is(.requisitos, .lojas) { margin-top:48px; }
 .requisitos > div { overflow-x:auto; }
 .textos .requisitos table { margin-top:0; font-size:.9rem; }
 .requisitos tbody th { color:var(--sec); font-weight:500; }
-.lojas > ul { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; margin:0; padding:0; list-style:none; }
-.loja { color:var(--cor, var(--texto)); font-weight:700; }
-.loja > a, .loja summary { display:block; padding:12px 16px; border:1px solid #3A3B45; border-radius:12px; color:inherit; text-decoration:none; cursor:pointer; list-style:none; }
-.loja summary::-webkit-details-marker { display:none; }
-.loja > a:hover, .loja summary:hover { background:var(--s2); }
-.loja ul { margin:4px 0 0; padding:4px; border-radius:12px; background:var(--s1); list-style:none; }
-.loja ul a { display:block; padding:10px 12px; border-radius:8px; text-decoration:none; font-weight:500; }
-.loja ul a:hover { background:var(--s2); }
+.requisitos small { display:block; margin-top:2px; font-size:.75rem; }
+.requisitos tr[class] :is(th, td, small) { color:var(--nivel, inherit); }
+.nivel-bom { --nivel:#6BD87F; } .nivel-minimo { --nivel:#FFB454; } .nivel-ruim { --nivel:#E0641E; }
+.textos .requisitos .veredito { margin:16px 0 0; color:var(--nivel, var(--sec)); font-weight:700; }
+.veredito:empty { display:none; }
+.meu-pc { margin-block:16px 8px; }
+.pc-form { width:min(420px, calc(100% - 32px)); max-height:calc(100% - 32px); padding:20px; border:1px solid #3A3B45; border-radius:16px; background:var(--s1); color:var(--texto); }
+.pc-form::backdrop { background:rgb(0 0 0 / .7); }
+.pc-form form { display:grid; grid-template-columns:1fr; gap:12px; }
+.pc-form form > * { order:0; grid-column:auto; }
+.pc-form h2, .pc-form p { margin:0; }
+.pc-form p { color:var(--sec); font-size:.85rem; }
+.pc-form div { display:flex; justify-content:flex-end; gap:8px; }
+.lojas > ul { display:flex; flex-wrap:wrap; gap:12px; margin:0; padding:0; list-style:none; }
+.lojas li a { display:grid; place-items:center; min-width:60px; height:60px; padding:0 8px; border:1px solid #3A3B45; border-radius:12px; text-decoration:none; }
+.lojas li a:hover { background:var(--s2); }
+/* os logos vêm em preto; o da Microsoft Store já é colorido */
+.lojas img { width:32px; height:32px; object-fit:contain; filter:invert(1); }
+.lojas img.microsoftstore { filter:none; }
 .trailer a { position:relative; display:block; min-height:56px; }
 .trailer span { position:absolute; left:16px; bottom:16px; padding:12px 20px; border-radius:12px; background:var(--texto); color:var(--fundo); font-weight:700; }
 .trailer a:hover span { background:var(--acento); color:var(--texto); }

@@ -90,12 +90,17 @@ Público principal: Brasil.
   oficial em reais, não cite preço.
 - Plataformas no texto entre chaves: `{PC}`, `{PlayStation 5}`, `{Xbox Series X|S}`,
   `{Nintendo Switch 2}`.
-- Nome de pessoa, estúdio ou jogo citado: link `[nome](https://...)` para a
+- Empresa ou estúdio não ganha link.
+- Nome de pessoa ou jogo citado: link `[nome](https://...)` para a
   Wikipedia (em português se houver, senão em inglês), só depois de conferir que a
   página existe.
 - Ícone no placar, opcional, como terceira coluna: `pessoas`, `preco` ou `musica`.
 - Jogo para PC: não termine falando de DRM; ponha os requisitos no cabeçalho.
-- Lojas: só páginas oficiais conferidas.
+- Lojas: só páginas oficiais conferidas. Nomes que têm logo: Steam, Epic Games,
+  Ubisoft Store, Microsoft Store, PlayStation Store, Xbox, Nintendo eShop.
+- Nos requisitos use os itens `Sistema`, `Processador`, `Placa de vídeo`, `Memória` e
+  `Armazenamento` (o "Meu PC roda?" depende deles). Peça citada que não estiver em
+  `public/hardware.json` deve ser acrescentada conforme `docs/fontes-hardware.md`.
 
 ```markdown
 requisitos:             # item | mínimos | recomendados

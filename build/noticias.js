@@ -105,31 +105,44 @@ const icone = (nome) => (nome ? `<svg viewBox="0 0 24 24" aria-hidden="true">${I
 
 const PLATAFORMAS = { PC: 'pc', 'PlayStation 5': 'ps', 'Xbox Series X|S': 'xbox', 'Nintendo Switch 2': 'switch' };
 
-// No texto: "[nome](https://...)" vira link e "{PlayStation 5}" vira etiqueta da plataforma.
-const inline = (texto) => escapeHtml(texto)
+// Plataforma citada no texto: com uma loja vira link (↗); com várias abre um menu (popover, funciona sem JavaScript).
+function plataforma(nome, itens, id) {
+  const classe = `plataforma ${PLATAFORMAS[nome]}`;
+  const da = itens.filter((l) => l.plataforma === nome);
+  if (!da.length) return `<span class="${classe}">${nome}</span>`;
+  const link = (l, atributos, texto) => `<a${atributos} href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${texto} ↗</a>`;
+  if (da.length === 1) return link(da[0], ` class="${classe}"`, nome);
+  return `<button type="button" class="${classe}" popovertarget="${id}">${nome} ▾</button><span class="menu-lojas" id="${id}" popover>${da.map((l) => link(l, '', escapeHtml(l.loja))).join('')}</span>`;
+}
+
+// No texto: "[nome](https://...)" vira link e "{PlayStation 5}" vira o nome da plataforma, com as lojas dela.
+const inline = (texto, itens, proximoId) => escapeHtml(texto)
   .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-  .replace(/\{([^{}]+)\}/g, (tudo, nome) => (PLATAFORMAS[nome] ? `<span class="plataforma ${PLATAFORMAS[nome]}">${nome}</span>` : tudo));
+  .replace(/\{([^{}]+)\}/g, (tudo, nome) => (PLATAFORMAS[nome] ? plataforma(nome, itens, proximoId()) : tudo));
 
 const requisitos = (linhas) => (linhas.length ? `<section class="requisitos">
 <h2>Requisitos no PC</h2>
 <div><table><thead><tr><td></td><th scope="col">Mínimos</th><th scope="col">Recomendados</th></tr></thead>
 <tbody>${linhas.map((r) => `<tr><th scope="row">${escapeHtml(r.item)}</th><td>${escapeHtml(r.minimo)}</td><td>${escapeHtml(r.recomendado)}</td></tr>`).join('')}</tbody></table></div>
-</section>` : '');
+<p class="veredito" role="status"></p>
+<button type="button" class="meu-pc principal" hidden>Meu PC roda?</button>
+<p class="meta">A comparação é uma estimativa, com pontuações do <a href="https://technical.city" target="_blank" rel="noopener">Technical.city</a>.</p>
+</section>
+<script type="module" src="/assets/pc.js"></script>` : '');
 
-// Um botão por plataforma; com mais de uma loja, o botão abre um menu (<details>, funciona sem JavaScript).
+// Um botão por loja, só com o logo (public/lojas); loja sem logo aparece pelo nome.
+const LOGOS = { Steam: 'steam', 'Epic Games': 'epicgames', 'Ubisoft Store': 'ubisoft', 'Microsoft Store': 'microsoftstore', 'PlayStation Store': 'playstation', Xbox: 'xbox', 'Nintendo eShop': 'nintendoswitch' };
+
 function lojas(itens) {
   if (!itens.length) return '';
-  const link = (l, texto) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(texto)} ↗</a>`;
-  const botoes = [...new Set(itens.map((l) => l.plataforma))].map((nome) => {
-    const da = itens.filter((l) => l.plataforma === nome);
-    const classe = `loja ${PLATAFORMAS[nome] ?? ''}`;
-    return da.length === 1
-      ? `<li class="${classe}">${link(da[0], nome)}</li>`
-      : `<li class="${classe}"><details><summary>${escapeHtml(nome)} ▾</summary><ul>${da.map((l) => `<li>${link(l, l.loja)}</li>`).join('')}</ul></details></li>`;
-  });
+  const botao = (l) => {
+    const nome = escapeHtml(`${l.loja} (${l.plataforma})`);
+    const dentro = LOGOS[l.loja] ? `<img class="${LOGOS[l.loja]}" src="/assets/lojas/${LOGOS[l.loja]}.svg" alt="" width="32" height="32">` : escapeHtml(l.loja);
+    return `<li><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener" aria-label="${nome}" title="${nome}">${dentro}</a></li>`;
+  };
   return `<section class="lojas">
 <h2>Onde comprar</h2>
-<ul>${botoes.join('')}</ul>
+<ul>${itens.map(botao).join('')}</ul>
 </section>`;
 }
 
@@ -144,13 +157,18 @@ function midia(linha) {
 }
 
 // Só "## ", "- " e "::" viram marcação, mesmo sem linha em branco em volta; o resto é parágrafo.
-const corpo = (blocos) => (blocos.join('\n\n').match(/^## .*$|^::.*$|^- .*(?:\n- .*)*|^(?!## |- |::).*\S.*(?:\n(?!## |- |::).*\S.*)*/gm) ?? [])
+function corpo(blocos, itens) {
+  let n = 0;
+  const proximoId = () => `lojas-${++n}`;
+  const em = (texto) => inline(texto, itens, proximoId);
+  return (blocos.join('\n\n').match(/^## .*$|^::.*$|^- .*(?:\n- .*)*|^(?!## |- |::).*\S.*(?:\n(?!## |- |::).*\S.*)*/gm) ?? [])
   .map((b) => {
     if (b.startsWith('::')) return midia(b.trimEnd());
     if (b.startsWith('## ')) return `<h2>${escapeHtml(b.slice(3))}</h2>`;
-    if (b.startsWith('- ')) return `<ul>${b.split('\n').map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
-    return `<p>${inline(b)}</p>`;
+    if (b.startsWith('- ')) return `<ul>${b.split('\n').map((l) => `<li>${em(l.slice(2))}</li>`).join('')}</ul>`;
+    return `<p>${em(b)}</p>`;
   }).join('\n');
+}
 
 const minutos = (blocos) => Math.max(1, Math.round((blocos.join('\n').replace(/^::.*$/gm, '').replace(/^(## |- )/gm, '').match(/\S+/g)?.length ?? 0) / 200));
 
@@ -185,7 +203,7 @@ ${temJogo(n) ? `<p class="etiqueta"><a href="/jogos/${slugJogo(n.jogo)}/">${esca
 <p class="meta">${dataHtml(n)} · ${minutos(n.paragrafos)} min de leitura</p>
 ${n.placar.length ? `<ul class="placar" aria-label="Números da notícia">${n.placar.map((p) => `<li>${icone(p.icone)}<b>${escapeHtml(p.valor)}</b> <span>${escapeHtml(p.legenda)}</span></li>`).join('')}</ul>` : ''}
 <div class="corpo">
-${corpo(n.paragrafos)}
+${corpo(n.paragrafos, n.lojas)}
 </div>
 ${requisitos(n.requisitos)}
 ${lojas(n.lojas)}

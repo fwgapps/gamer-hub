@@ -31,7 +31,7 @@ credito: "Ubisoft"
 status: aprovado
 ---
 
-Rayman Legends Retold foi lançado em 3 de dezembro para {PC}, {PlayStation 5}, {Xbox Series X|S} e {Nintendo Switch 2}. A [Ubisoft](https://pt.wikipedia.org/wiki/Ubisoft) refez em 3D o visual do jogo de 2013, manteve a plataforma lateral e recontou a história, agora com um novo vilão.
+Rayman Legends Retold foi lançado em 3 de dezembro para {PC}, {PlayStation 5}, {Xbox Series X|S} e {Nintendo Switch 2}. A Ubisoft refez em 3D o visual do jogo de 2013, manteve a plataforma lateral e recontou a história, agora com um novo vilão.
 
 ::trailer BMMjk0lLbKs | Trailer de lançamento, canal oficial da Ubisoft | rayman-legends-retold-2.jpg
 

@@ -17,6 +17,20 @@ if (globalThis.document) {
       player.focus();
     });
   }
+  // menu de lojas do texto: abre junto da palavra clicada (sem este script ele abre no meio da tela)
+  for (const menu of document.querySelectorAll('.menu-lojas')) {
+    menu.addEventListener('toggle', (e) => {
+      if (e.newState !== 'open') return;
+      const r = menu.previousElementSibling.getBoundingClientRect();
+      const cabeAbaixo = r.bottom + menu.offsetHeight + 8 <= innerHeight;
+      Object.assign(menu.style, {
+        inset: 'auto', margin: '0',
+        top: `${cabeAbaixo ? r.bottom + 4 : r.top - menu.offsetHeight - 4}px`,
+        left: `${Math.max(8, Math.min(r.left, document.documentElement.clientWidth - menu.offsetWidth - 8))}px`,
+      });
+      addEventListener('scroll', () => menu.hidePopover(), { once: true });
+    });
+  }
   let gosto = {};
   try {
     gosto = JSON.parse(localStorage.getItem('fwg-gosto')) ?? {};
