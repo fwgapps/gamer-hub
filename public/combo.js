@@ -1,7 +1,7 @@
 // Select com pesquisa (combobox ARIA). O <select> continua guardando o valor e disparando "change".
 const normalizar = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, ''); // "csgo" acha "CS GO"
 
-export function comboBusca(select, apelidos = {}) {
+export function comboBusca(select, apelidos = {}, nada = 'Nenhum jogo encontrado') {
   const rotulo = select.parentElement.firstChild.textContent.trim();
   const caixa = document.createElement('span');
   caixa.className = 'combo';
@@ -37,7 +37,8 @@ export function comboBusca(select, apelidos = {}) {
       li.textContent = o.text;
       return li;
     }));
-    if (!achados.length) lista.innerHTML = '<li role="option" aria-disabled="true">Nenhum jogo encontrado</li>';
+    if (!achados.length) lista.innerHTML = '<li role="option" aria-disabled="true"></li>';
+    if (!achados.length) lista.firstChild.textContent = nada;
     lista.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     marcar(termo ? 0 : select.selectedIndex);

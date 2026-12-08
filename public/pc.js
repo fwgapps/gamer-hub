@@ -1,5 +1,7 @@
 // "Meu PC roda?": compara o PC do leitor com a tabela de requisitos da notícia. Tudo só no navegador.
 // As pontuações vêm de assets/hardware.json (fonte em docs/fontes-hardware.md); peça fora da lista fica sem cor.
+import { comboBusca } from './combo.js';
+
 const normal = (s) => s.toLowerCase().replace(/\((r|tm)\)/g, '').replace(/\s+/g, ' ');
 const apelido = (nome) => normal(nome).replace(/^(geforce|radeon) /, '');
 const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -78,7 +80,7 @@ export function placaDetectada(renderer, placas) {
   return achadas.sort((a, b) => b.nome.length - a.nome.length)[0]?.nome ?? '';
 }
 
-const ROTULOS = { bom: '✓ recomendado', minimo: '~ só o mínimo', ruim: '✗ não atende' };
+const ROTULOS = { bom: ['✓', 'atende o recomendado'], minimo: ['!', 'só o mínimo'], ruim: ['✗', 'não atende'] };
 const CHAVE = 'fwg-pc';
 
 async function detectar(hardware) {
@@ -102,72 +104,108 @@ async function detectar(hardware) {
 const opcoes = (pares) => `<option value="">Não sei</option>${pares.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}`;
 const pecas = (lista) => opcoes(lista.map((p) => p.nome).sort((a, b) => a.localeCompare(b, 'pt', { numeric: true })).map((n) => [n, n]));
 
-const SISTEMAS = [['11', 'Windows 11'], ['10', 'Windows 10'], ['8', 'Windows mais antigo'], ['linux', 'Linux'], ['deck', 'Steam Deck'], ['mac', 'macOS']];
+const traco = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const DESENHOS = {
+  cpu: traco('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),
+  gpu: traco('<rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="2.5"/><path d="M15 9.5h4M15 13.5h4M5 17v3M9 17v3"/>'),
+  ram: traco('<rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M5 16v3M19 16v3"/>'),
+  disco: traco('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 17h.01M12 17h4M8 7h8"/>'),
+};
 
-// onde achar cada dado, por sistema
+// cartões grandes de escolha (rádios)
+const cartoes = (nome, itens) => `<div class="cartoes">${itens.map(([v, t, icone]) => `<label><input type="radio" name="${nome}" value="${v}">${icone ? `<span class="icone-so ${icone}" aria-hidden="true"></span>` : ''}<span>${t}</span></label>`).join('')}</div>`;
+
+// onde achar cada dado: [Windows, Linux]
 const ONDE = {
-  cpu: ['Ctrl+Shift+Esc → Desempenho → CPU.', 'No terminal: lscpu'],
-  gpu: ['Ctrl+Shift+Esc → Desempenho → GPU.', 'No terminal: lspci | grep -i vga'],
-  ram: ['Ctrl+Shift+Esc → Desempenho → Memória.', 'No terminal: free -h'],
-  disco: ['Ctrl+Shift+Esc → Desempenho → Disco mostra se é SSD. O espaço livre está em Este Computador.', 'No terminal: lsblk -d -o name,rota (0 é SSD) e df -h'],
+  cpu: ['Aperte Ctrl + Shift + Esc, abra “Desempenho” e clique em “CPU”. O nome aparece no alto.', 'No terminal, digite: lscpu'],
+  gpu: ['Aperte Ctrl + Shift + Esc, abra “Desempenho” e clique em “GPU”. O nome aparece no alto.', 'No terminal, digite: lspci | grep -i vga'],
+  ram: ['Aperte Ctrl + Shift + Esc, abra “Desempenho” e clique em “Memória”.', 'No terminal, digite: free -h'],
+  disco: ['Em “Desempenho”, o disco aparece como SSD ou HDD. O espaço livre está em “Este Computador”.', 'No terminal: lsblk -d -o name,rota (0 é SSD) e df -h'],
 };
 
 function formulario(hardware) {
   const d = document.createElement('dialog');
   d.className = 'pc-form';
   d.setAttribute('aria-labelledby', 't-pc');
-  const passo = (chave, titulo, campos) => `<fieldset data-passo="${chave}" hidden><legend>${titulo}</legend>${campos}<p data-onde="${chave}"></p></fieldset>`;
+  const passo = (chave, titulo, dica, campos) => `<fieldset data-passo="${chave}" hidden><legend>${DESENHOS[chave] ?? ''}<span>${titulo}</span></legend>
+${dica ? `<p>${dica}</p>` : ''}${campos}
+<p class="detectado" hidden>✓ Reconhecemos automaticamente. Confira.</p>
+${ONDE[chave] ? `<details><summary>Como descubro?</summary><p data-onde="${chave}"></p></details>` : ''}</fieldset>`;
+  const busca = (nome, rotulo, lista) => `<label class="busca">${rotulo}<select id="pc-${nome}" name="${nome}">${pecas(lista)}</select></label>`;
   d.innerHTML = `<form method="dialog" novalidate>
 <h2 id="t-pc">Meu PC roda?</h2>
-<p class="progresso" aria-live="polite"></p>
-<fieldset data-passo="so"><legend>Onde você vai jogar?</legend>
-<div class="sistemas-escolha">${SISTEMAS.map(([v, t]) => `<label><input type="radio" name="so" value="${v}">${t}</label>`).join('')}</div></fieldset>
-${passo('cpu', 'Qual é o processador?', `<select name="cpu" aria-label="Processador">${pecas(hardware.processadores)}</select>`)}
-${passo('gpu', 'Qual é a placa de vídeo?', `<select name="gpu" aria-label="Placa de vídeo">${pecas(hardware.placas)}</select>`)}
-${passo('ram', 'Quanta memória RAM?', `<select name="ram" aria-label="Memória RAM">${opcoes([4, 6, 8, 12, 16, 24, 32, 64].map((g) => [g, `${g} GB`]))}</select>`)}
-${passo('disco', 'E o armazenamento?', `<label>Tem SSD?<select name="ssd">${opcoes([['sim', 'Sim'], ['nao', 'Não']])}</select></label><label>Espaço livre (GB)<input name="livre" type="number" min="0" inputmode="numeric"></label>`)}
+<div class="barra" aria-hidden="true"></div>
+<p class="progresso sr-only" aria-live="polite"></p>
+${passo('so', 'Onde você vai jogar?', '', cartoes('plataforma', [['windows', 'Windows', 'windows'], ['mac', 'Mac', 'apple'], ['linux', 'Linux', 'linux'], ['deck', 'Steam Deck', 'steamdeck']]))}
+${passo('versao', 'Qual Windows?', '', cartoes('versao', [['11', 'Windows 11'], ['10', 'Windows 10'], ['8', 'Mais antigo'], ['', 'Não sei']]))}
+${passo('cpu', 'Qual é o processador?', 'É o “cérebro” do PC. Digite parte do nome, como 12400 ou 5600.', busca('cpu', 'Processador', hardware.processadores))}
+${passo('gpu', 'Qual é a placa de vídeo?', 'É quem desenha o jogo na tela. Digite parte do nome, como 1660 ou 6600.', busca('gpu', 'Placa de vídeo', hardware.placas))}
+${passo('ram', 'Quanta memória RAM?', '', cartoes('ram', [...[4, 8, 12, 16, 32, 64].map((g) => [g, `${g} GB`]), ['', 'Não sei']]))}
+${passo('disco', 'E o armazenamento?', 'SSD é o tipo de disco mais rápido.', `${cartoes('ssd', [['sim', 'Tenho SSD'], ['nao', 'Só HD'], ['', 'Não sei']])}<label>Quantos GB livres?<input name="livre" type="number" min="0" inputmode="numeric" placeholder="Ex.: 80"></label>`)}
+<p class="aviso" role="alert" hidden>Escolha uma opção para continuar.</p>
 <div class="acoes"><button type="button" data-acao="voltar">Voltar</button><button class="principal" value="ok">Próximo</button></div>
 </form>`;
   document.body.append(d);
   return d;
 }
 
-// Um passo por vez. Mac e Steam Deck não têm o que comparar peça a peça: respondem já no primeiro.
+// Um passo por vez, e só os que fazem sentido para a plataforma. Mac e Steam Deck respondem já no primeiro.
 function passoAPasso(dialogo) {
   const form = dialogo.querySelector('form');
-  const passos = [...form.querySelectorAll('[data-passo]')];
+  const blocos = Object.fromEntries([...form.querySelectorAll('[data-passo]')].map((p) => [p.dataset.passo, p]));
   const [voltar, seguir] = form.querySelectorAll('.acoes button');
+  const aviso = form.querySelector('.aviso');
   let atual = 0;
-  const direto = () => ['mac', 'deck'].includes(form.elements.so.value);
+  const plataforma = () => form.elements.plataforma.value;
+  const roteiro = () => {
+    if (plataforma() === 'windows') return ['so', 'versao', 'cpu', 'gpu', 'ram', 'disco'];
+    if (plataforma() === 'linux') return ['so', 'cpu', 'gpu', 'ram', 'disco'];
+    return ['so'];
+  };
   const mostrar = () => {
-    passos.forEach((p, i) => { p.hidden = i !== atual; });
-    const total = direto() ? 1 : passos.length;
+    const passos = roteiro();
+    for (const [chave, bloco] of Object.entries(blocos)) bloco.hidden = chave !== passos[atual];
+    const total = plataforma() ? passos.length : 6;
     form.querySelector('.progresso').textContent = `Passo ${atual + 1} de ${total}`;
+    form.querySelector('.barra').innerHTML = Array.from({ length: total }, (_, i) => `<i${i <= atual ? ' class="feito"' : ''}></i>`).join('');
     voltar.textContent = atual ? 'Voltar' : 'Cancelar';
-    seguir.textContent = atual === total - 1 ? 'Ver resultado' : 'Próximo';
-    const onde = passos[atual].querySelector('[data-onde]');
-    if (onde) onde.textContent = ONDE[onde.dataset.onde][form.elements.so.value === 'linux' ? 1 : 0];
+    seguir.textContent = plataforma() && atual === passos.length - 1 ? 'Ver resultado' : 'Próximo';
+    aviso.hidden = true;
+    const onde = blocos[passos[atual]].querySelector('[data-onde]');
+    if (onde) onde.textContent = ONDE[onde.dataset.onde][plataforma() === 'linux' ? 1 : 0];
+  };
+  const avancar = () => {
+    atual += 1;
+    mostrar();
   };
   voltar.addEventListener('click', () => {
     if (!atual) return dialogo.close('cancelar');
     atual -= 1;
     mostrar();
   });
-  form.addEventListener('change', (e) => { if (e.target.name === 'so') mostrar(); });
-  form.addEventListener('submit', (e) => {
-    if (!form.elements.so.value || atual === (direto() ? 0 : passos.length - 1)) {
-      if (form.elements.so.value) return;
-      e.preventDefault();
-      form.querySelector('.progresso').textContent = 'Escolha um sistema para continuar.';
-      return;
-    }
-    e.preventDefault();
-    atual += 1;
-    mostrar();
-    passos[atual].querySelector('select, input').focus();
+  form.addEventListener('change', (e) => { if (e.target.name === 'plataforma') mostrar(); });
+  // tocar num cartão já passa adiante; pelo teclado (detail 0) só o botão avança
+  form.addEventListener('click', (e) => {
+    if (e.detail && ['plataforma', 'versao', 'ram'].includes(e.target.name) && atual < roteiro().length - 1) setTimeout(avancar, 150);
   });
-  return () => { atual = 0; mostrar(); };
+  form.addEventListener('submit', (e) => {
+    if (plataforma() && atual === roteiro().length - 1) return;
+    e.preventDefault();
+    if (!plataforma()) { aviso.hidden = false; return; }
+    avancar();
+  });
+  return (achado) => {
+    for (const [chave, campo] of [['so', 'so'], ['versao', 'so'], ['gpu', 'gpu']]) {
+      blocos[chave].querySelector('.detectado').hidden = !achado[campo] || (chave === 'versao' && !['10', '11'].includes(achado.so));
+    }
+    atual = 0;
+    mostrar();
+  };
 }
+
+// Respostas guardadas: so = '11' | '10' | '8' | 'linux' | 'mac' | 'deck' | ''.
+const paraCampos = ({ so, ...resto }) => (so == null ? resto : { ...resto, plataforma: ['linux', 'mac', 'deck'].includes(so) ? so : 'windows', versao: ['11', '10', '8'].includes(so) ? so : '' });
+const paraRespostas = ({ plataforma, versao, ...resto }) => ({ ...resto, so: plataforma === 'windows' ? versao ?? '' : plataforma });
 
 async function iniciar(secao) {
   const botao = secao.querySelector('.meu-pc');
@@ -179,34 +217,43 @@ async function iniciar(secao) {
   let salvo = null;
   try { salvo = JSON.parse(localStorage.getItem(CHAVE)); } catch { /* sem armazenamento: pergunta de novo */ }
 
+  const marca = (nivel) => Object.assign(document.createElement('span'), { className: 'marca', textContent: ROTULOS[nivel][0], title: ROTULOS[nivel][1] });
   const pintar = () => {
     const r = ['mac', 'deck'].includes(salvo.so) ? {} : avaliar(salvo, linhas, hardware);
     trs.forEach((tr, i) => {
       const n = r[itens[i]];
       tr.className = n ? `nivel-${n}` : '';
-      tr.cells[0].querySelector('small')?.remove();
-      if (n) tr.cells[0].append(Object.assign(document.createElement('small'), { textContent: ROTULOS[n] }));
+      tr.cells[0].replaceChildren(itens[i]);
+      if (n) {
+        tr.cells[0].prepend(marca(n));
+        tr.cells[0].append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: `: ${ROTULOS[n][1]}` }));
+      }
     });
+    secao.classList.toggle('avaliado', Object.values(r).some(Boolean));
     const geral = resumo(salvo, r, secao.dataset);
     veredito.className = `veredito ${geral.nivel ? `nivel-${geral.nivel}` : ''}`;
-    veredito.textContent = geral.texto;
+    veredito.replaceChildren(...(geral.nivel ? [marca(geral.nivel)] : []), geral.texto);
     botao.textContent = 'Refazer';
+    botao.classList.remove('principal');
   };
 
   const dialogo = formulario(hardware);
   const form = dialogo.querySelector('form');
+  const buscas = [...form.querySelectorAll('.busca select')];
+  for (const s of buscas) comboBusca(s, {}, 'Não achamos. Escolha “Não sei”.');
   const recomecar = passoAPasso(dialogo);
   botao.addEventListener('click', async () => {
-    const dados = salvo ?? await detectar(hardware);
+    const achado = salvo ? {} : await detectar(hardware);
     form.reset();
-    for (const [k, v] of Object.entries(dados)) if (form.elements[k]) form.elements[k].value = v;
-    recomecar();
+    for (const [k, v] of Object.entries(paraCampos(salvo ?? achado))) if (form.elements[k]) form.elements[k].value = v;
+    for (const s of buscas) s.dispatchEvent(new Event('change')); // atualiza o texto dos campos de busca
+    recomecar(achado);
     dialogo.returnValue = '';
     dialogo.showModal();
   });
   dialogo.addEventListener('close', () => {
     if (dialogo.returnValue !== 'ok') return;
-    salvo = Object.fromEntries(new FormData(form));
+    salvo = paraRespostas(Object.fromEntries([...new FormData(form)]));
     try { localStorage.setItem(CHAVE, JSON.stringify(salvo)); } catch { /* sem armazenamento: vale só nesta visita */ }
     pintar();
   });

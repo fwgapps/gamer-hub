@@ -90,8 +90,7 @@ Público principal: Brasil.
   oficial em reais, não cite preço.
 - Plataformas no texto entre chaves: `{PC}`, `{PlayStation 5}`, `{Xbox Series X|S}`,
   `{Nintendo Switch 2}`.
-- Empresa ou estúdio não ganha link.
-- Nome de pessoa ou jogo citado: link `[nome](https://...)` para a
+- Só nome de pessoa ganha link (jogo, empresa e estúdio não): link `[nome](https://...)` para a
   Wikipedia (em português se houver, senão em inglês), só depois de conferir que a
   página existe.
 - Ícone no placar, opcional, como terceira coluna: `pessoas`, `preco` ou `musica`.

@@ -100,13 +100,14 @@ export function noticiasDeTeste(quantas) {
   }));
 }
 
-// Outros sistemas além do Windows: só aparece o que a notícia informa.
+// Outros sistemas além do Windows: só aparece o que a notícia informa. [texto, nível (cor e marca)]
 const SISTEMAS = {
-  steamdeck: { verificado: 'Verificado pela Valve', jogavel: 'Jogável, com ressalvas', 'sem-suporte': 'Sem suporte' },
-  steamos: { compativel: 'Compatível, segundo a Valve', 'sem-suporte': 'Sem suporte' },
-  macos: { 'sem-versao': 'Sem versão' },
+  macos: { 'sem-versao': ['Sem versão', 'ruim'] },
+  steamos: { compativel: ['Compatível', 'bom'], 'sem-suporte': ['Sem suporte', 'ruim'] },
+  steamdeck: { verificado: ['Verificado', 'bom'], jogavel: ['Com ressalvas', 'minimo'], 'sem-suporte': ['Sem suporte', 'ruim'] },
 };
-const NOMES_SISTEMAS = { steamdeck: 'Steam Deck', steamos: 'Linux (SteamOS)', macos: 'macOS' };
+// [nome exibido, ícone em public/sistemas]
+const NOMES_SISTEMAS = { macos: ['macOS', 'apple'], steamos: ['Linux', 'linux'], steamdeck: ['Steam Deck', 'steamdeck'] };
 
 const ICONES = {
   pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.2-6 6.5-6s5.7 2 6.5 6M16 5a3.5 3.5 0 010 6.5M18 14c2 .8 3.2 2.8 3.5 6"/>',
@@ -122,9 +123,9 @@ function plataforma(nome, itens, id) {
   const classe = `plataforma ${PLATAFORMAS[nome]}`;
   const da = itens.filter((l) => l.plataforma === nome);
   if (!da.length) return `<span class="${classe}">${nome}</span>`;
-  const link = (l, atributos, texto) => `<a${atributos} href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${texto} ↗</a>`;
+  const link = (l, atributos, texto) => `<a${atributos} href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${texto}<sup aria-hidden="true">↗</sup></a>`;
   if (da.length === 1) return link(da[0], ` class="${classe}"`, nome);
-  return `<button type="button" class="${classe}" popovertarget="${id}">${nome} ▾</button><span class="menu-lojas" id="${id}" popover>${da.map((l) => link(l, '', escapeHtml(l.loja))).join('')}</span>`;
+  return `<button type="button" class="${classe}" popovertarget="${id}">${nome}<sup aria-hidden="true">▾</sup></button><span class="menu-lojas" id="${id}" popover>${da.map((l) => link(l, '', escapeHtml(l.loja))).join('')}</span>`;
 }
 
 // No texto: "[nome](https://...)" vira link e "{PlayStation 5}" vira o nome da plataforma, com as lojas dela.
@@ -132,19 +133,23 @@ const inline = (texto, itens, proximoId) => escapeHtml(texto)
   .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
   .replace(/\{([^{}]+)\}/g, (tudo, nome) => (PLATAFORMAS[nome] ? plataforma(nome, itens, proximoId()) : tudo));
 
-const outrosSistemas = (n) => {
+function outrosSistemas(n) {
   const itens = Object.keys(SISTEMAS).filter((k) => n[k]);
-  return itens.length ? `<dl class="sistemas">${itens.map((k) => `<div><dt>${NOMES_SISTEMAS[k]}</dt><dd>${SISTEMAS[k][n[k]]}</dd></div>`).join('')}</dl>` : '';
-};
+  if (!itens.length) return '';
+  const item = (nome, icone, [texto, nivel]) => `<div class="nivel-${nivel}"><dt><span class="icone-so ${icone}" aria-hidden="true"></span>${nome}</dt><dd>${texto}</dd></div>`;
+  return `<dl class="sistemas">${item('Windows', 'windows', ['Compatível', 'bom'])}${itens.map((k) => item(...NOMES_SISTEMAS[k], SISTEMAS[k][n[k]])).join('')}</dl>
+${n.steamos || n.steamdeck ? '<p class="meta">Linux e Steam Deck: avaliação da Valve (SteamOS).</p>' : ''}`;
+}
 
 const requisitos = ({ requisitos: linhas, ...n }) => (linhas.length ? `<section class="requisitos" data-steamdeck="${n.steamdeck ?? ''}" data-steamos="${n.steamos ?? ''}" data-macos="${n.macos ?? ''}">
 <h2>Requisitos no PC</h2>
-<div><table><thead><tr><td></td><th scope="col">Mínimos</th><th scope="col">Recomendados</th></tr></thead>
-<tbody>${linhas.map((r) => `<tr><th scope="row">${escapeHtml(r.item)}</th><td>${escapeHtml(r.minimo)}</td><td>${escapeHtml(r.recomendado)}</td></tr>`).join('')}</tbody></table></div>
 ${outrosSistemas(n)}
+<div class="rolagem"><table><thead><tr><td></td><th scope="col">Mínimos</th><th scope="col">Recomendados</th></tr></thead>
+<tbody>${linhas.map((r) => `<tr><th scope="row">${escapeHtml(r.item)}</th><td>${escapeHtml(r.minimo)}</td><td>${escapeHtml(r.recomendado)}</td></tr>`).join('')}</tbody></table></div>
+<p class="legenda meta" aria-hidden="true"><span class="nivel-bom">✓ recomendado</span><span class="nivel-minimo">! só o mínimo</span><span class="nivel-ruim">✗ não atende</span></p>
 <p class="veredito" role="status"></p>
 <button type="button" class="meu-pc principal" hidden>Meu PC roda?</button>
-<p class="meta">A comparação é uma estimativa, com pontuações do <a href="https://technical.city" target="_blank" rel="noopener">Technical.city</a>.</p>
+<p class="meta">Estimativa, com pontuações do <a href="https://technical.city" target="_blank" rel="noopener">Technical.city</a>.</p>
 </section>
 <script type="module" src="/assets/pc.js"></script>` : '');
 

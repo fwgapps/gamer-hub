@@ -48,7 +48,7 @@ Rayman Legends Retold foi lançado em 3 de dezembro para {PC}, {PlayStation 5}, 
 
 ::imagem rayman-legends-retold-3.jpg | Rayman e Barbara enfrentam um inimigo em ruínas tomadas por uma energia roxa
 
-Dá para jogar sozinho ou com até quatro pessoas no multiplayer local. Quem comprar também leva [Rayman Origins](https://pt.wikipedia.org/wiki/Rayman_Origins): Enhanced Edition, versão atualizada do jogo de 2011.
+Dá para jogar sozinho ou com até quatro pessoas no multiplayer local. Quem comprar também leva Rayman Origins: Enhanced Edition, versão atualizada do jogo de 2011.
 
 ## Preço
 
