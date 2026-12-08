@@ -155,6 +155,19 @@ test('matéria: placar, subtítulo e lista, tudo escapado', () => {
   assert.ok(!paginaNoticia(parseNoticia(md([], ['Só texto.']), '2026-12-01-y.md')).includes('class="placar"'));
 });
 
+test('matéria: ícones, plataformas, links no texto, requisitos e lojas', () => {
+  const n = parseNoticia(md(['placar:', '  - 4 | juntos | pessoas',
+    'requisitos:', '  - Memória | 8 GB | <16> GB',
+    'lojas:', '  - PC | Steam | https://a.com/x', '  - PC | Epic | https://b.com', '  - Xbox Series X|S | Xbox | https://c.com'],
+    ['{PC} e {Xbox Series X|S} e {Outra} com [Rayman](https://pt.wikipedia.org/wiki/Rayman_(jogo)) e [mau](javascript:alert(1)).']), 'k.md');
+  assert.deepEqual(n.lojas[2], { plataforma: 'Xbox Series X|S', loja: 'Xbox', url: 'https://c.com' });
+  const html = paginaNoticia(n);
+  for (const s of ['<svg', '<span class="plataforma pc">PC</span>', 'class="plataforma xbox">Xbox Series X|S<', '{Outra}',
+    'href="https://pt.wikipedia.org/wiki/Rayman_(jogo)"', '[mau](javascript:alert(1))', '&lt;16&gt; GB', '<summary>PC ▾</summary>', 'class="loja xbox"><a href="https://c.com"']) assert.ok(html.includes(s), s);
+  assert.throws(() => parseNoticia(md(['placar:', '  - 1 | a | nada'], ['x']), 'k.md'), /ícone/);
+  assert.throws(() => parseNoticia(md(['lojas:', '  - PC | Steam | javascript:x'], ['x']), 'k.md'), /https/);
+});
+
 test('matéria: leia também traz 3, mesmo jogo primeiro e "geral" não conta', () => {
   const n = (slug, jogo) => ({ ...parseNoticia(md([`jogo: ${jogo}`], ['x']), `2026-12-01-${slug}.md`), banner: '' });
   const links = (atual, todas) => [...paginaNoticia(atual, todas).split('Leia também')[1].matchAll(/<li(?![^>]* hidden)[^>]*><a href="\/noticias\/(\w+)\//g)].map((m) => m[1]);

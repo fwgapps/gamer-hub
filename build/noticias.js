@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { escapeHtml } from './render.js';
 
-// Lê o formato escrito pela skill noticias-games: cabeçalho "chave: valor", listas (fontes, placar) e blocos de texto.
+// Lê o formato escrito pela skill noticias-games: cabeçalho "chave: valor", listas (fontes, placar, requisitos, lojas) e blocos de texto.
 export function parseNoticia(texto, arquivo) {
   const m = texto.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error(`${arquivo}: falta o cabeçalho entre ---`);
@@ -11,6 +11,12 @@ export function parseNoticia(texto, arquivo) {
   // linha em branco ou "#" no meio não encerra a lista, senão uma fonte sumiria sem aviso
   const lista = (k) => m[1].match(new RegExp(`^${k}:.*\n((?:(?: +- .*|[ \t]*(?:#.*)?)(?:\n|$))*)`, 'm'))?.[1]
     .match(/(?<=^ +- ).*$/gm)?.map((v) => v.trim().replace(/^"(.*)"$/, '$1')) ?? [];
+  // colunas separadas por " | " (com espaços, para "Xbox Series X|S" não quebrar)
+  const colunas = (k, nomes, minimo = nomes.length) => lista(k).map((item) => {
+    const v = item.split(/\s+\|\s+/).map((c) => c.trim());
+    if (v.length < minimo || v.length > nomes.length || v.some((c) => !c)) throw new Error(`${arquivo}: item de ${k} sem "${nomes.join(' | ')}": ${item}`);
+    return Object.fromEntries(v.map((c, i) => [nomes[i], c]));
+  });
   const n = {
     slug: arquivo.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, ''),
     titulo: campo('titulo'),
@@ -20,13 +26,13 @@ export function parseNoticia(texto, arquivo) {
     status: campo('status'),
     credito: campo('credito'),
     fontes: lista('fontes').filter((f) => /^https?:\/\/\S+$/.test(f)),
-    placar: lista('placar').map((item) => {
-      const [valor, legenda] = item.split('|').map((v) => v.trim());
-      if (!valor || !legenda) throw new Error(`${arquivo}: item do placar sem "valor | legenda": ${item}`);
-      return { valor, legenda };
-    }),
+    placar: colunas('placar', ['valor', 'legenda', 'icone'], 2),
+    requisitos: colunas('requisitos', ['item', 'minimo', 'recomendado']),
+    lojas: colunas('lojas', ['plataforma', 'loja', 'url']),
     paragrafos: m[2].trim().split(/\n{2,}/),
   };
+  for (const p of n.placar) if (p.icone && !ICONES[p.icone]) throw new Error(`${arquivo}: ícone do placar desconhecido: ${p.icone}`);
+  for (const l of n.lojas) if (!/^https:\/\/\S+$/.test(l.url)) throw new Error(`${arquivo}: loja sem link https: ${l.url}`);
   for (const k of ['titulo', 'resumo', 'data']) if (!n[k]) throw new Error(`${arquivo}: falta ${k}`);
   return n;
 }
@@ -84,8 +90,47 @@ export function noticiasDeTeste(quantas) {
     banner: '/assets/teste.svg', // imagem própria: repetir as das reais parece notícia duplicada
     fontes: [],
     placar: [],
+    requisitos: [],
+    lojas: [],
     paragrafos: ['Esta é uma notícia de teste, sem informação real.'],
   }));
+}
+
+const ICONES = {
+  pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.2-6 6.5-6s5.7 2 6.5 6M16 5a3.5 3.5 0 010 6.5M18 14c2 .8 3.2 2.8 3.5 6"/>',
+  preco: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+};
+const icone = (nome) => (nome ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>` : '');
+
+const PLATAFORMAS = { PC: 'pc', 'PlayStation 5': 'ps', 'Xbox Series X|S': 'xbox', 'Nintendo Switch 2': 'switch' };
+
+// No texto: "[nome](https://...)" vira link e "{PlayStation 5}" vira etiqueta da plataforma.
+const inline = (texto) => escapeHtml(texto)
+  .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\{([^{}]+)\}/g, (tudo, nome) => (PLATAFORMAS[nome] ? `<span class="plataforma ${PLATAFORMAS[nome]}">${nome}</span>` : tudo));
+
+const requisitos = (linhas) => (linhas.length ? `<section class="requisitos">
+<h2>Requisitos no PC</h2>
+<div><table><thead><tr><td></td><th scope="col">Mínimos</th><th scope="col">Recomendados</th></tr></thead>
+<tbody>${linhas.map((r) => `<tr><th scope="row">${escapeHtml(r.item)}</th><td>${escapeHtml(r.minimo)}</td><td>${escapeHtml(r.recomendado)}</td></tr>`).join('')}</tbody></table></div>
+</section>` : '');
+
+// Um botão por plataforma; com mais de uma loja, o botão abre um menu (<details>, funciona sem JavaScript).
+function lojas(itens) {
+  if (!itens.length) return '';
+  const link = (l, texto) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(texto)} ↗</a>`;
+  const botoes = [...new Set(itens.map((l) => l.plataforma))].map((nome) => {
+    const da = itens.filter((l) => l.plataforma === nome);
+    const classe = `loja ${PLATAFORMAS[nome] ?? ''}`;
+    return da.length === 1
+      ? `<li class="${classe}">${link(da[0], nome)}</li>`
+      : `<li class="${classe}"><details><summary>${escapeHtml(nome)} ▾</summary><ul>${da.map((l) => `<li>${link(l, l.loja)}</li>`).join('')}</ul></details></li>`;
+  });
+  return `<section class="lojas">
+<h2>Onde comprar</h2>
+<ul>${botoes.join('')}</ul>
+</section>`;
 }
 
 // "::imagem arquivo.jpg | legenda" (arquivo em public/noticias) e "::trailer idDoYouTube | título | capa.jpg" (capa opcional).
@@ -103,8 +148,8 @@ const corpo = (blocos) => (blocos.join('\n\n').match(/^## .*$|^::.*$|^- .*(?:\n-
   .map((b) => {
     if (b.startsWith('::')) return midia(b.trimEnd());
     if (b.startsWith('## ')) return `<h2>${escapeHtml(b.slice(3))}</h2>`;
-    if (b.startsWith('- ')) return `<ul>${b.split('\n').map((l) => `<li>${escapeHtml(l.slice(2))}</li>`).join('')}</ul>`;
-    return `<p>${escapeHtml(b)}</p>`;
+    if (b.startsWith('- ')) return `<ul>${b.split('\n').map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+    return `<p>${inline(b)}</p>`;
   }).join('\n');
 
 const minutos = (blocos) => Math.max(1, Math.round((blocos.join('\n').replace(/^::.*$/gm, '').replace(/^(## |- )/gm, '').match(/\S+/g)?.length ?? 0) / 200));
@@ -138,10 +183,12 @@ ${temJogo(n) ? `<p class="etiqueta"><a href="/jogos/${slugJogo(n.jogo)}/">${esca
 <h1>${escapeHtml(n.titulo)}</h1>
 <p class="abertura">${escapeHtml(n.resumo)}</p>
 <p class="meta">${dataHtml(n)} · ${minutos(n.paragrafos)} min de leitura</p>
-${n.placar.length ? `<ul class="placar" aria-label="Números da notícia">${n.placar.map((p) => `<li><b>${escapeHtml(p.valor)}</b> <span>${escapeHtml(p.legenda)}</span></li>`).join('')}</ul>` : ''}
+${n.placar.length ? `<ul class="placar" aria-label="Números da notícia">${n.placar.map((p) => `<li>${icone(p.icone)}<b>${escapeHtml(p.valor)}</b> <span>${escapeHtml(p.legenda)}</span></li>`).join('')}</ul>` : ''}
 <div class="corpo">
 ${corpo(n.paragrafos)}
 </div>
+${requisitos(n.requisitos)}
+${lojas(n.lojas)}
 <section class="fontes">
 <h2>Fontes</h2>
 <ul>${n.fontes.map((f) => `<li><a href="${escapeHtml(f)}" rel="noopener" target="_blank">${escapeHtml(new URL(f).hostname.replace(/^www\./, ''))}</a></li>`).join('')}</ul>

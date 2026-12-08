@@ -82,6 +82,28 @@ Estrutura do texto:
     mesma regra de aprovação antes de baixar.
 - Fora `## `, `- ` e `::`, nada de Markdown: o resto aparece como texto cru.
 
+Público principal: Brasil.
+
+- Antes de escrever, consulte `docs/glossario.md`; termo novo e duvidoso se pesquisa
+  e entra lá.
+- Preço sempre em reais, da loja brasileira, com a data da consulta. Sem preço
+  oficial em reais, não cite preço.
+- Plataformas no texto entre chaves: `{PC}`, `{PlayStation 5}`, `{Xbox Series X|S}`,
+  `{Nintendo Switch 2}`.
+- Nome de pessoa, estúdio ou jogo citado: link `[nome](https://...)` para a
+  Wikipedia (em português se houver, senão em inglês), só depois de conferir que a
+  página existe.
+- Ícone no placar, opcional, como terceira coluna: `pessoas`, `preco` ou `musica`.
+- Jogo para PC: não termine falando de DRM; ponha os requisitos no cabeçalho.
+- Lojas: só páginas oficiais conferidas.
+
+```markdown
+requisitos:             # item | mínimos | recomendados
+  - Memória | 8 GB | 16 GB
+lojas:                  # plataforma | loja | link
+  - PC | Steam | https://...
+```
+
 ## 3. Pedir aprovação
 
 Mostre uma lista numerada: título, resumo, placar, fontes (links) e dúvidas. Termine
