@@ -80,7 +80,11 @@ Estrutura do texto:
   - `::imagem arquivo.jpg | legenda`: captura ou arte oficial, salva em
     `public/noticias/<slug>-2.jpg`, `-3.jpg`… A legenda diz o que se vê. Vale a
     mesma regra de aprovação antes de baixar.
-- Fora `## `, `- ` e `::`, nada de Markdown: o resto aparece como texto cru.
+- Negrito com `**trecho**`, só no que o leitor procura (data, preço, novidade,
+  exigência): um ou dois por parágrafo, nunca a frase inteira.
+- Nome de jogo no texto entre tis: `~Rayman Origins~` (sai com sublinhado
+  tracejado). Não vale no título, no resumo nem em legendas.
+- Fora isso, `## `, `- ` e `::`, nada de Markdown: o resto aparece como texto cru.
 
 Público principal: Brasil.
 
@@ -100,6 +104,8 @@ Público principal: Brasil.
 - Jogo de PC: informe `steamdeck` (`verificado`, `jogavel`, `sem-suporte`) e `steamos`
   (`compativel`, `sem-suporte`) conforme o relatório da Valve, e `macos: sem-versao`
   quando a loja não listar Mac. Sem fonte, não preencha.
+- Se o estúdio publicar metas de FPS, anote em `fps:` (`fps | cena | processador |
+  placa | memória`, da faixa mais leve à mais pesada). Nunca estime FPS sem fonte.
 - Nos requisitos use os itens `Sistema`, `Processador`, `Placa de vídeo`, `Memória` e
   `Armazenamento` (o "Meu PC roda?" depende deles). Peça citada que não estiver em
   `public/hardware.json` deve ser acrescentada conforme `docs/fontes-hardware.md`.

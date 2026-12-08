@@ -10,6 +10,11 @@ placar:
 steamdeck: verificado    # relatório da Valve, consultado em 2026-12-08
 steamos: compativel
 macos: sem-versao
+fps:                     # metas da página de requisitos da Ubisoft, consultada em 2026-12-08
+  - 60 | 1080p no Baixo | Core i3-8100 ou Ryzen 3 3100 | GTX 1660, RX 5500 XT ou Arc A580 | 8 GB
+  - 60 | 1080p no Alto | Core i5-8400 ou Ryzen 5 3600 | RTX 2060 Super, RX 5700 ou Arc A750 | 16 GB
+  - 60 | 1440p no Alto | Core i5-8400 ou Ryzen 5 3600 | RTX 3070, RX 6750 XT ou Arc B580 | 16 GB
+  - 60 | 4K no Ultra | Core i5-9400 ou Ryzen 5 3600 | RTX 4080 ou RX 7900 XTX | 16 GB
 requisitos:
   - Sistema | Windows 10 (64 bits) | Windows 11 (64 bits)
   - Processador | Core i3-8100 ou Ryzen 3 3100 | Core i5-8400 ou Ryzen 5 3600
@@ -27,6 +32,7 @@ lojas:
   - Nintendo Switch 2 | Nintendo eShop | https://www.nintendo.com/pt-br/store/products/rayman-legends-retold-switch-2/
 fontes:
   - https://store.steampowered.com/app/4084710/Rayman_Legends_Retold/
+  - https://www.ubisoft.com/en-us/help/rayman-legends-retold/connectivity-and-performance/article/system-requirements-for-rayman-legends-retold/000117501
   - https://en.wikipedia.org/wiki/Rayman_Legends_Retold
   - https://www.youtube.com/watch?v=BMMjk0lLbKs
 duvidas: "Plataformas de console confirmadas pela Wikipedia, não por página oficial da Ubisoft."
@@ -34,7 +40,7 @@ credito: "Ubisoft"
 status: aprovado
 ---
 
-Rayman Legends Retold foi lançado em 3 de dezembro para {PC}, {PlayStation 5}, {Xbox Series X|S} e {Nintendo Switch 2}. A Ubisoft refez em 3D o visual do jogo de 2013, manteve a plataforma lateral e recontou a história, agora com um novo vilão.
+~Rayman Legends Retold~ foi lançado em **3 de dezembro** para {PC}, {PlayStation 5}, {Xbox Series X|S} e {Nintendo Switch 2}. A Ubisoft refez **em 3D** o visual do jogo de 2013, manteve a plataforma lateral e recontou a história, agora com um **novo vilão**.
 
 ::trailer BMMjk0lLbKs | Trailer de lançamento, canal oficial da Ubisoft | rayman-legends-retold-2.jpg
 
@@ -48,12 +54,12 @@ Rayman Legends Retold foi lançado em 3 de dezembro para {PC}, {PlayStation 5}, 
 
 ::imagem rayman-legends-retold-3.jpg | Rayman e Barbara enfrentam um inimigo em ruínas tomadas por uma energia roxa
 
-Dá para jogar sozinho ou com até quatro pessoas no multiplayer local. Quem comprar também leva Rayman Origins: Enhanced Edition, versão atualizada do jogo de 2011.
+Dá para jogar sozinho ou com **até quatro pessoas** no multiplayer local. Quem comprar também leva ~Rayman Origins: Enhanced Edition~, versão atualizada do jogo de 2011.
 
 ## Preço
 
-Na Steam brasileira, em 8 de dezembro, a edição padrão custava R$ 199,99. A Deluxe saía por R$ 249,99 e acrescenta um pacote retrô de trajes e uma galeria de arte. Há áudio, legendas e interface em português do Brasil.
+Na Steam brasileira, em 8 de dezembro, a edição padrão custava **R$ 199,99**. A Deluxe saía por **R$ 249,99** e acrescenta um pacote retrô de trajes e uma galeria de arte. Há áudio, legendas e interface em **português do Brasil**.
 
 ::imagem rayman-legends-retold-4.jpg | Rayman e Globox numa praia cercada de portais
 
-A versão de {PC} pede uma conta Ubisoft.
+A versão de {PC} pede uma **conta Ubisoft**.

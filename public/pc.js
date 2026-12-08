@@ -71,6 +71,19 @@ export function resumo(pc, resultado, suporte = {}) {
   return { nivel: geral, texto: texto + aviso };
 }
 
+// Faixas publicadas pelo estúdio (da mais leve à mais pesada): a maior que processador, placa e memória alcançam.
+// Só Windows, que é para quem as metas valem. null = não dá para prever.
+export function preverFps(pc, faixas, hardware) {
+  if (!['10', '11'].includes(pc.so)) return null;
+  const pontos = (lista, nome) => lista.find((p) => p.nome === nome)?.pontos ?? null;
+  const cpu = pontos(hardware.processadores, pc.cpu);
+  const gpu = pontos(hardware.placas, pc.gpu);
+  const alcanca = (valor, minimo) => valor != null && minimo != null && valor >= minimo;
+  return faixas.filter((f) => alcanca(cpu, piso(f.processador, hardware.processadores))
+    && alcanca(gpu, piso(f.placa, hardware.placas))
+    && alcanca(Number(pc.ram) || null, numero(f.memoria))).at(-1) ?? null;
+}
+
 // Nome da placa como o navegador informa (WebGL) → nome na lista.
 export function placaDetectada(renderer, placas) {
   const texto = normal(renderer);
@@ -203,6 +216,37 @@ function passoAPasso(dialogo) {
   };
 }
 
+// A lista da busca flutua por cima da janela (position:fixed escapa do overflow dela), sem esticá-la.
+function flutuar(campo) {
+  const input = campo.querySelector('input');
+  const lista = campo.querySelector('ul');
+  const posicionar = () => {
+    if (lista.hidden) return;
+    const r = input.getBoundingClientRect();
+    const abaixo = innerHeight - r.bottom - 12;
+    const sobe = abaixo < 180 && r.top > abaixo;
+    Object.assign(lista.style, {
+      left: `${r.left}px`, width: `${r.width}px`,
+      top: sobe ? 'auto' : `${r.bottom + 4}px`, bottom: sobe ? `${innerHeight - r.top + 4}px` : 'auto',
+      maxHeight: `${Math.min(260, sobe ? r.top - 12 : abaixo)}px`,
+    });
+  };
+  for (const tipo of ['focus', 'click', 'input', 'keydown']) input.addEventListener(tipo, posicionar);
+  campo.closest('dialog').addEventListener('scroll', posicionar);
+  addEventListener('resize', posicionar); // o teclado do celular muda a altura
+}
+
+// Clicar fora da janela fecha. Começar o clique dentro e soltar fora não conta.
+function fecharNoFundo(dialogo) {
+  const fora = (e) => {
+    const r = dialogo.getBoundingClientRect();
+    return e.target === dialogo && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  let comecouFora = false;
+  dialogo.addEventListener('pointerdown', (e) => { comecouFora = fora(e); });
+  dialogo.addEventListener('click', (e) => { if (comecouFora && fora(e)) dialogo.close('cancelar'); });
+}
+
 // Respostas guardadas: so = '11' | '10' | '8' | 'linux' | 'mac' | 'deck' | ''.
 const paraCampos = ({ so, ...resto }) => (so == null ? resto : { ...resto, plataforma: ['linux', 'mac', 'deck'].includes(so) ? so : 'windows', versao: ['11', '10', '8'].includes(so) ? so : '' });
 const paraRespostas = ({ plataforma, versao, ...resto }) => ({ ...resto, so: plataforma === 'windows' ? versao ?? '' : plataforma });
@@ -210,6 +254,8 @@ const paraRespostas = ({ plataforma, versao, ...resto }) => ({ ...resto, so: pla
 async function iniciar(secao) {
   const botao = secao.querySelector('.meu-pc');
   const veredito = secao.querySelector('.veredito');
+  const previsao = secao.querySelector('.previsao');
+  const faixas = JSON.parse(secao.dataset.fps || '[]');
   const trs = [...secao.querySelectorAll('tbody tr')];
   const itens = trs.map((tr) => tr.cells[0].textContent.trim());
   const linhas = Object.fromEntries(trs.map((tr, i) => [itens[i], [tr.cells[1].textContent, tr.cells[2].textContent]]));
@@ -233,6 +279,10 @@ async function iniciar(secao) {
     const geral = resumo(salvo, r, secao.dataset);
     veredito.className = `veredito ${geral.nivel ? `nivel-${geral.nivel}` : ''}`;
     veredito.replaceChildren(...(geral.nivel ? [marca(geral.nivel)] : []), geral.texto);
+    const faixa = geral.nivel === 'ruim' ? null : preverFps(salvo, faixas, hardware);
+    previsao.textContent = faixa
+      ? `Deve rodar a ${faixa.fps} FPS em ${faixa.cena}, com upscaling em Qualidade. É a meta do estúdio; o FPS real varia.`
+      : faixas.length && ['10', '11'].includes(salvo.so) ? 'Não dá para prever o FPS com esses dados.' : '';
     botao.textContent = 'Refazer';
     botao.classList.remove('principal');
   };
@@ -240,7 +290,11 @@ async function iniciar(secao) {
   const dialogo = formulario(hardware);
   const form = dialogo.querySelector('form');
   const buscas = [...form.querySelectorAll('.busca select')];
-  for (const s of buscas) comboBusca(s, {}, 'Não achamos. Escolha “Não sei”.');
+  for (const s of buscas) {
+    comboBusca(s, {}, 'Não achamos. Escolha “Não sei”.');
+    flutuar(s.closest('label'));
+  }
+  fecharNoFundo(dialogo);
   const recomecar = passoAPasso(dialogo);
   botao.addEventListener('click', async () => {
     const achado = salvo ? {} : await detectar(hardware);

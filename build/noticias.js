@@ -29,6 +29,7 @@ export function parseNoticia(texto, arquivo) {
     placar: colunas('placar', ['valor', 'legenda', 'icone'], 2),
     requisitos: colunas('requisitos', ['item', 'minimo', 'recomendado']),
     lojas: colunas('lojas', ['plataforma', 'loja', 'url']),
+    fps: colunas('fps', ['fps', 'cena', 'processador', 'placa', 'memoria']),
     steamdeck: campo('steamdeck'),
     steamos: campo('steamos'),
     macos: campo('macos'),
@@ -128,9 +129,11 @@ function plataforma(nome, itens, id) {
   return `<button type="button" class="${classe}" popovertarget="${id}">${nome}<sup aria-hidden="true">▾</sup></button><span class="menu-lojas" id="${id}" popover>${da.map((l) => link(l, '', escapeHtml(l.loja))).join('')}</span>`;
 }
 
-// No texto: "[nome](https://...)" vira link e "{PlayStation 5}" vira o nome da plataforma, com as lojas dela.
+// No texto: "**trecho**" vira negrito, "~Nome do jogo~" ganha sublinhado tracejado, "[nome](https://...)" vira link e "{PlayStation 5}" vira o nome da plataforma, com as lojas dela.
 const inline = (texto, itens, proximoId) => escapeHtml(texto)
   .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/~([^~<>"/]+)~/g, '<cite class="jogo">$1</cite>')
   .replace(/\{([^{}]+)\}/g, (tudo, nome) => (PLATAFORMAS[nome] ? plataforma(nome, itens, proximoId()) : tudo));
 
 function outrosSistemas(n) {
@@ -141,13 +144,14 @@ function outrosSistemas(n) {
 ${n.steamos || n.steamdeck ? '<p class="meta">Linux e Steam Deck: avaliação da Valve (SteamOS).</p>' : ''}`;
 }
 
-const requisitos = ({ requisitos: linhas, ...n }) => (linhas.length ? `<section class="requisitos" data-steamdeck="${n.steamdeck ?? ''}" data-steamos="${n.steamos ?? ''}" data-macos="${n.macos ?? ''}">
+const requisitos = ({ requisitos: linhas, ...n }) => (linhas.length ? `<section class="requisitos" data-steamdeck="${n.steamdeck ?? ''}" data-steamos="${n.steamos ?? ''}" data-macos="${n.macos ?? ''}" data-fps="${escapeHtml(JSON.stringify(n.fps ?? []))}">
 <h2>Requisitos no PC</h2>
 ${outrosSistemas(n)}
 <div class="rolagem"><table><thead><tr><td></td><th scope="col">Mínimos</th><th scope="col">Recomendados</th></tr></thead>
 <tbody>${linhas.map((r) => `<tr><th scope="row">${escapeHtml(r.item)}</th><td>${escapeHtml(r.minimo)}</td><td>${escapeHtml(r.recomendado)}</td></tr>`).join('')}</tbody></table></div>
 <p class="legenda meta" aria-hidden="true"><span class="nivel-bom">✓ recomendado</span><span class="nivel-minimo">! só o mínimo</span><span class="nivel-ruim">✗ não atende</span></p>
 <p class="veredito" role="status"></p>
+<p class="previsao" role="status"></p>
 <button type="button" class="meu-pc principal" hidden>Meu PC roda?</button>
 <p class="meta">Estimativa, com pontuações do <a href="https://technical.city" target="_blank" rel="noopener">Technical.city</a>.</p>
 </section>

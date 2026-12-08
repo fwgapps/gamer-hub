@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { build } from '../build/build.js';
 import { loadNoticias, parseNoticia, listaNoticias, paginaNoticia } from '../build/noticias.js';
 import { ordenar } from '../public/leia.js';
-import { pecasCitadas, avaliar, placaDetectada, resumo } from '../public/pc.js';
+import { pecasCitadas, avaliar, placaDetectada, resumo, preverFps } from '../public/pc.js';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'b-'));
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
@@ -194,6 +194,14 @@ test('meu PC roda: acha as peças citadas, compara e detecta a placa', () => {
   const linux = avaliar({ ...forte, so: 'linux' }, linhas, hw);
   assert.ok(!('Sistema' in linux));
   assert.match(resumo({ so: 'linux' }, linux, suporte).texto, /recomendados.*Proton/);
+  const meta = (pc) => preverFps(pc, rayman.fps, hw)?.cena ?? null;
+  assert.equal(meta(forte), '1440p no Alto'); // RTX 4070 não chega à 4080 do 4K
+  assert.equal(meta({ ...forte, gpu: 'GeForce RTX 4090' }), '4K no Ultra');
+  assert.equal(meta({ ...forte, ram: '8' }), '1080p no Baixo');
+  assert.equal(meta({ ...forte, gpu: 'GeForce GTX 1050' }), null);
+  assert.equal(meta({ ...forte, so: 'linux' }), null);
+  assert.equal(meta({ ...forte, cpu: '' }), null);
+  for (const f of rayman.fps) for (const [t, l] of [[f.processador, hw.processadores], [f.placa, hw.placas]]) assert.equal(pecasCitadas(t, l).length, t.split(/, | ou /).length, t);
   const pagina = paginaNoticia(rayman);
   for (const s of ['class="icone-so steamdeck" aria-hidden="true"></span>Steam Deck</dt><dd>Verificado</dd>', '<div class="nivel-ruim"><dt><span class="icone-so apple"']) assert.ok(pagina.includes(s), s);
   assert.throws(() => parseNoticia(md(['macos: talvez'], ['x']), 'k.md'), /macos/);
@@ -233,4 +241,11 @@ test('matéria: imagem e trailer no texto; o YouTube não carrega sem clique e a
   for (const n of loadNoticias('.')) {
     for (const [, f] of n.paragrafos.join('\n').matchAll(/^::(?:imagem |trailer .*\| *(?=[\w-]+\.jpg))([\w-]+\.jpg)/gm)) assert.ok(existsSync(join('public/noticias', f)), f);
   }
+});
+
+test('negrito e nome de jogo no texto', () => {
+  const n = parseNoticia(md([], ['~Jogo X~ sai **hoje**, veja [Ana](https://pt.wikipedia.org/wiki/~ana).']), '2026-12-01-x.md');
+  const html = paginaNoticia({ ...n, banner: '' });
+  assert.ok(html.includes('<cite class="jogo">Jogo X</cite> sai <strong>hoje</strong>'));
+  assert.ok(html.includes('href="https://pt.wikipedia.org/wiki/~ana"'));
 });

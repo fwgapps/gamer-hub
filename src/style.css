@@ -141,6 +141,8 @@ a.plataforma:hover, button.plataforma:hover { text-decoration:underline; }
 .textos .requisitos .veredito { display:flex; margin:24px 0 0; font-size:1.15rem; font-weight:700; line-height:1.4; }
 .textos .requisitos .veredito:empty { display:none; }
 .veredito .marca { flex:none; font-size:1.3em; line-height:1.1; }
+.textos .requisitos .previsao { margin:8px 0 0; }
+.textos .requisitos .previsao:empty { display:none; }
 .meu-pc { margin-block:16px 8px; }
 .meu-pc:not(.principal) { border:1px solid #3A3B45; background:none; }
 /* janela do passo a passo */
@@ -162,7 +164,10 @@ a.plataforma:hover, button.plataforma:hover { text-decoration:underline; }
 .cartoes input { position:absolute; opacity:0; width:1px; height:1px; }
 .cartoes label:has(:checked) { border-color:var(--acento); background:var(--s2); }
 .cartoes label:has(:focus-visible) { outline:2px solid var(--texto); outline-offset:2px; }
-.pc-form .combo ul { position:static; max-height:200px; margin-top:4px; }
+.pc-form .combo ul { position:fixed; right:auto; margin:0; }
+/* com a janela aberta, a página de trás não rola */
+html:has(.pc-form[open]) { overflow:hidden; }
+.pc-form, .pc-form .combo ul { overscroll-behavior:contain; }
 .pc-form .detectado { color:#6BD87F; }
 .pc-form summary { color:var(--sec); font-size:.9rem; cursor:pointer; }
 .pc-form details p { margin-top:8px; }
@@ -191,6 +196,8 @@ a.plataforma:hover, button.plataforma:hover { text-decoration:underline; }
 .corpo { margin-block:32px; font-size:1.125rem; line-height:1.75; }
 .corpo p, .corpo ul { margin:0 0 1.25em; }
 .corpo h2 { margin:2em 0 .6em; font-size:1.5rem; }
+.materia :is(.corpo, .requisitos, .lojas, .fontes, .leia) > h2 { color:var(--color-setor-1); }
+.materia .jogo { font-style:normal; text-decoration:underline dashed var(--sec) 1px; text-underline-offset:4px; }
 .fontes { margin-top:48px; padding-top:20px; border-top:1px solid #3A3B45; color:var(--sec); font-size:.85rem; }
 .fontes h2 { font-size:1rem; }
 .fontes ul { margin:0; padding-left:1.25em; }
