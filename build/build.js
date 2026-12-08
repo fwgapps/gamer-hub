@@ -5,12 +5,13 @@ import { loadGames, getGame } from '../src/games.js';
 import { pairs, pairSlug } from '../src/pairs.js';
 import { pairContent } from '../src/content.js';
 import { convertSens, cmPer360, inchesPer360, padPercent, padLegend } from '../src/convert.js';
+import { loadNoticias, listaNoticias, feedNoticias, lotesFeed, noticiasDeTeste, paginaNoticia, DESTAQUES } from './noticias.js';
 import { escapeHtml, fill, renderPage, renderSitemap, renderRobots } from './render.js';
 
 // "<" escapado para o JSON não fechar o <script> nem virar HTML
 const safeJson = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
-export async function build({ root, outDir }) {
+export async function build({ root, outDir, teste = 0 }) {
   const config = JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8'));
   const games = loadGames(join(root, 'data/games.json'));
   const layout = readFileSync(join(root, 'templates/layout.html'), 'utf8');
@@ -88,8 +89,11 @@ export async function build({ root, outDir }) {
       toolHtml(c.title, { from: from.slug, to: to.slug, sens: from.sensExemplo, dpi: 800 }, extra)));
   }
 
-  write('', page('', `${config.siteName}: ferramentas para gamers`, 'Ferramentas gratuitas para jogadores, em português.',
-    `<h1>${escapeHtml(config.siteName)}</h1><section class="textos"><h2>Conversor de sensibilidade entre jogos</h2><p><a href="${defHref}">Abrir o conversor</a></p><ul>${pairs(games).map((p) => `<li><a href="${href(pairSlug(p.from, p.to))}">${escapeHtml(p.from.nome)} para ${escapeHtml(p.to.nome)}</a></li>`).join('')}</ul></section>`));
+  const reais = loadNoticias(root);
+  const noticias = [...reais, ...noticiasDeTeste(teste)];
+  write('', page('', `${config.siteName}: notícias, ferramentas e setups`, 'O hub gamer da FWG, em português: notícias, ferramentas e setups para quem joga.',
+    fill(readFileSync(join(root, 'templates/home.html'), 'utf8'), { conversor: defHref, noticias: listaNoticias(noticias.slice(0, DESTAQUES)), mais: feedNoticias(noticias.slice(DESTAQUES)) })));
+  for (const n of noticias) write(`noticias/${n.slug}`, page(`noticias/${n.slug}`, n.titulo, n.resumo, paginaNoticia(n)));
   write('sobre', page('sobre', `Sobre o ${config.siteName}`, 'O que é este conversor e de onde vêm as fórmulas.', readFileSync(join(root, 'templates/sobre.html'), 'utf8')));
   write('privacidade', page('privacidade', `Política de privacidade do ${config.siteName}`, 'Como tratamos dados, cookies e anúncios.', readFileSync(join(root, 'templates/privacidade.html'), 'utf8')));
 
@@ -97,11 +101,13 @@ export async function build({ root, outDir }) {
   writeFileSync(join(outDir, 'robots.txt'), renderRobots(config.baseUrl));
 
   const assets = join(outDir, 'assets');
-  mkdirSync(assets, { recursive: true });
+  mkdirSync(join(assets, 'feed'), { recursive: true });
+  // lotes 2 em diante do scroll infinito; o primeiro já vai na home
+  lotesFeed(noticias.slice(DESTAQUES)).forEach((html, i) => { if (i) writeFileSync(join(assets, 'feed', `${i + 1}.html`), html); });
   for (const [f, as] of [['convert.js', 'convert.js'], ['state.js', 'state.js'], ['consent.js', 'consent-logic.js']]) cpSync(join(root, 'src', f), join(assets, as));
   cpSync(join(root, 'shared/menu.js'), join(assets, 'fwg-menu.js'));
   if (existsSync(join(root, 'public'))) cpSync(join(root, 'public'), assets, { recursive: true });
   if (existsSync(join(root, 'cloudflare/_headers'))) cpSync(join(root, 'cloudflare/_headers'), join(outDir, '_headers'));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await build({ root: '.', outDir: 'dist' });
+if (process.argv[1] === fileURLToPath(import.meta.url)) await build({ root: '.', outDir: 'dist', teste: process.argv.includes('--teste') ? 20 : 0 });
