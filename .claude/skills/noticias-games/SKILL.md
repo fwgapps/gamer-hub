@@ -98,6 +98,8 @@ Público principal: Brasil.
   Wikipedia (em português se houver, senão em inglês), só depois de conferir que a
   página existe.
 - Ícone no placar, opcional, como terceira coluna: `pessoas`, `preco` ou `musica`.
+  O Rayman tem figuras próprias, da arte do jogo (`rayman-pessoas`, `rayman-preco`,
+  `rayman-fases`); figura nova para outro jogo pede mudança no código, só se o dono pedir.
 - Jogo para PC: não termine falando de DRM; ponha os requisitos no cabeçalho.
 - Lojas: só páginas oficiais conferidas. Nomes que têm logo: Steam, Epic Games,
   Ubisoft Store, Microsoft Store, PlayStation Store, Xbox, Nintendo eShop.

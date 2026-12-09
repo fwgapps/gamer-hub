@@ -37,6 +37,9 @@ html:has(.materia[data-jogo="rayman"]) header.sobre-capa { background: none; bor
 html:has(.materia[data-jogo="rayman"]) header.sobre-capa :is(nav, button) { background-color: rgb(10 10 10 / .5); backdrop-filter: blur(12px); border: 1px solid rgb(255 255 255 / .14); }
 html:has(.materia[data-jogo="rayman"]) header.sobre-capa nav { border-radius: 999px; padding: 10px 24px; }
 html:has(.materia[data-jogo="rayman"]) header.sobre-capa nav a:not(:hover) { color: #E6E8F0; }
+/* no alto da página o menu some e volta ao rolar; quem navega pelo teclado ainda o alcança */
+html:has(.materia[data-jogo="rayman"]) header :is(nav, button) { transition: opacity .3s; }
+html:has(.materia[data-jogo="rayman"]) header.sobre-capa :is(nav, button):not(:focus-within) { opacity: 0; pointer-events: none; }
 /* a capa sobe para baixo do cabeçalho; no celular só um pouco, para o logo do jogo não ficar coberto */
 .materia[data-jogo="rayman"] > .topo { margin-top: -46px; }
 @media (min-width: 768px) { .materia[data-jogo="rayman"] > .topo { margin-top: -96px; } }

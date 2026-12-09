@@ -4,9 +4,9 @@ resumo: "A releitura do jogo de plataforma de 2013 foi lançada em 3 de dezembro
 data: 2026-12-03
 jogo: "Rayman"
 placar:
-  - 4 pessoas | no multiplayer local | pessoas
-  - R$ 199,99 | edição padrão na Steam, com o Origins incluído | preco
-  - 4 fases | musicais inéditas | musica
+  - 4 pessoas | no multiplayer local | rayman-pessoas
+  - R$ 199,99 | edição padrão na Steam, com o Origins incluído | rayman-preco
+  - 4 fases | musicais inéditas | rayman-fases
 steamdeck: verificado    # relatório da Valve, consultado em 2026-12-08
 steamos: compativel
 macos: sem-versao

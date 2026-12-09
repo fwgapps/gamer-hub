@@ -165,6 +165,8 @@ test('matéria: ícones, plataformas, links no texto, requisitos e lojas', () =>
   const html = paginaNoticia(n);
   for (const s of ['<svg', 'class="plataforma pc" popovertarget="lojas-1">PC<sup aria-hidden="true">▾</sup></button>', 'id="lojas-1" popover><a href="https://a.com/x"', '<a class="plataforma xbox" href="https://c.com"', 'Xbox Series X|S<sup aria-hidden="true">↗</sup></a>', '{Outra}',
     'href="https://pt.wikipedia.org/wiki/Rayman_(jogo)"', '[mau](javascript:alert(1))', '&lt;16&gt; GB', 'class="meu-pc principal" hidden', 'aria-label="Steam (PC)"', 'src="/assets/lojas/xbox.svg"', '>Epic</a>']) assert.ok(html.includes(s), s);
+  const figura = paginaNoticia(parseNoticia(md(['placar:', '  - 4 | juntos | rayman-pessoas'], ['x']), 'k.md'));
+  assert.ok(figura.includes('<span class="figura rayman-pessoas" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'));
   assert.throws(() => parseNoticia(md(['placar:', '  - 1 | a | nada'], ['x']), 'k.md'), /ícone/);
   assert.throws(() => parseNoticia(md(['lojas:', '  - PC | Steam | javascript:x'], ['x']), 'k.md'), /https/);
 });

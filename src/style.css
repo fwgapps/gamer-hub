@@ -116,6 +116,22 @@ html:has(.materia[data-jogo="rayman"]) { overflow-x:clip; }
 .placar b { display:block; margin-bottom:8px; color:var(--color-setor-1); font-size:2rem; line-height:1.1; }
 .placar span { display:block; line-height:1.45; }
 .placar svg { display:block; width:28px; height:28px; margin-bottom:8px; fill:none; stroke:var(--color-setor-1); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+/* figuras do placar do Rayman: folha com 9 quadros (4 rostos, 1 Lum, 4 cenas); --q diz o quadro */
+.placar .figura { display:flex; align-items:center; height:64px; margin-bottom:12px; }
+.figura i { position:relative; flex:none; width:56px; height:56px; border:2px solid var(--fundo); border-radius:50%; background:url(/assets/noticias/rayman-legends-retold-placar.jpg) calc(var(--q) * 12.5%) 0 / 900% 100%; }
+.figura i + i { margin-left:-14px; }
+.rayman-pessoas i:nth-child(1) { --q:0; } .rayman-pessoas i:nth-child(2) { --q:1; } .rayman-pessoas i:nth-child(3) { --q:2; } .rayman-pessoas i:nth-child(4) { --q:3; }
+.rayman-preco i { --q:4; width:64px; height:64px; border:3px solid #facc15; }
+.rayman-preco::after { content:'R$'; position:relative; align-self:flex-end; margin-left:-16px; padding:0 10px; border-radius:999px; background:#facc15; color:#422006; font-weight:700; font-size:.95rem; box-shadow:0 0 0 2px var(--fundo); }
+.rayman-fases i:nth-child(1) { --q:5; --cor:#ef4444; }
+.rayman-fases i:nth-child(1)::after { content:'♪'; }
+.rayman-fases i:nth-child(2) { --q:6; --cor:#f97316; }
+.rayman-fases i:nth-child(2)::after { content:'♫'; }
+.rayman-fases i:nth-child(3) { --q:7; --cor:#a855f7; }
+.rayman-fases i:nth-child(3)::after { content:'♬'; }
+.rayman-fases i:nth-child(4) { --q:8; --cor:#22c55e; }
+.rayman-fases i:nth-child(4)::after { content:'♩'; }
+.rayman-fases i::after { position:absolute; inset:0; display:grid; place-items:center; border-radius:50%; background:color-mix(in srgb, var(--cor) 60%, transparent); color:#fff; font:700 26px system-ui, sans-serif; text-shadow:0 1px 4px #000; }
 /* cor de cada plataforma, nas etiquetas do texto e nos botões de loja */
 .pc { --cor:#D6D9E0; } .ps { --cor:#7FB2FF; } .xbox { --cor:#6BD87F; } .switch { --cor:#FF8585; }
 .plataforma { padding:0; border:0; border-radius:4px; background:none; color:var(--cor); font:inherit; font-weight:700; text-decoration:none; white-space:nowrap; }

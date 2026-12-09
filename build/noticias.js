@@ -35,7 +35,7 @@ export function parseNoticia(texto, arquivo) {
     macos: campo('macos'),
     paragrafos: m[2].trim().split(/\n{2,}/),
   };
-  for (const p of n.placar) if (p.icone && !ICONES[p.icone]) throw new Error(`${arquivo}: ícone do placar desconhecido: ${p.icone}`);
+  for (const p of n.placar) if (p.icone && !ICONES[p.icone] && !FIGURAS[p.icone]) throw new Error(`${arquivo}: ícone do placar desconhecido: ${p.icone}`);
   for (const l of n.lojas) if (!/^https:\/\/\S+$/.test(l.url)) throw new Error(`${arquivo}: loja sem link https: ${l.url}`);
   for (const [k, valores] of Object.entries(SISTEMAS)) if (n[k] && !valores[n[k]]) throw new Error(`${arquivo}: ${k} deve ser ${Object.keys(valores).join(' ou ')}`);
   for (const k of ['titulo', 'resumo', 'data']) if (!n[k]) throw new Error(`${arquivo}: falta ${k}`);
@@ -115,7 +115,13 @@ const ICONES = {
   preco: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   musica: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
 };
-const icone = (nome) => (nome ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>` : '');
+// Figuras feitas da arte de um jogo (recortes e posições em src/style.css): nome → quantos círculos.
+const FIGURAS = { 'rayman-pessoas': 4, 'rayman-preco': 1, 'rayman-fases': 4 };
+const icone = (nome) => {
+  if (!nome) return '';
+  if (FIGURAS[nome]) return `<span class="figura ${nome}" aria-hidden="true">${'<i></i>'.repeat(FIGURAS[nome])}</span>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
+};
 
 const PLATAFORMAS = { PC: 'pc', 'PlayStation 5': 'ps', 'Xbox Series X|S': 'xbox', 'Nintendo Switch 2': 'switch' };
 
